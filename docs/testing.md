@@ -40,8 +40,15 @@ go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzi
 - **Raport** (`-out`): ziarno, commit, wersje programów, liczniki, pokrycie klas, wersji i poziomów, pierwsze 50
   rozbieżności z numerami próbek.
 
-Przed publikacją dochodzą: dokument metodologii po angielsku i surowe wyniki przebiegów w repozytorium
-(`.claude/CLAUDE.md`).
+Metodologia po angielsku: `methodology.md`. Surowe wyniki przebiegów, z których pochodzą liczby do README, leżą
+w `measurements/` (raporty JSON z opcji `-out`).
+
+Próba przez PDF (K8): `go run . read -candidate gobarcodego-pdf -gopdfgo P -gopdfgo-fonts D -n 1000` zapisuje każdy
+symbol jako SVG na stronie HTML, zamienia ją na PDF programem `gopdfgo`, rastruje w 300 dpi (`pdftoppm`) i czyta
+tymi samymi dekoderami. Arkusz do wydruku i skanu telefonem wytwarza `go run . sheet -out ../../docs/print-test`.
+
+Pakiet dowodów (K9): `go -C tools/evidence run . -root ../..` zapisuje w `out/evidence/<data>-<commit>/` wynik
+przebiegu testów, macierz wymaganie → testy → wynik i sumy kontrolne danych.
 
 ### Programy odniesienia: zachowania ustalone pomiarem (2026-11-27)
 
@@ -77,6 +84,7 @@ qrencode 4.1.1; Homebrew, macOS arm64.
 | 2026-11-27 | brak (przed pierwszym commitem) | Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ITF-14: każda 18 000 / 18 000 (zxing-cpp 3.2.0 i zbar 0.23.95; ziarno 1, bez odmów i błędów) | — (K2 dotyczy QR i Data Matrix) | etap 4: `linear`, dekodery 1D w `internal/verify`; `go run . read -symbology S -n 18000` dla każdej symboliki; ITF-14 z poziomymi kreskami ramki; 57 wymagań z testem; `BenchmarkCode128` (GS1-128, 39 znaków, kodowanie i SVG): 0,13 ms; fuzzing lokalny 30 s bez błędu (to nie K5) |
 | 2026-11-27 | brak (przed pierwszym commitem) | — (bez nowych symbolik; próbka K1 w `go test` modułu `tools/compare` przechodzi) | — | etap 5: `gs1` (tabela 224 wpisów ze słownika GS1, commit `c63d8a1`, suma w `internal/gs1table/README.md`); 65 wymagań z testem; `Parse` i `Format` zgodne w obie strony z 2000 próbek generatora pomiarów; `FuzzParse` lokalnie 20 s bez błędu |
 | 2026-11-27 | brak (zmiana po `6b29bba`) | — (pełny pomiar na 100 000 próbek zaplanowany na noc) | — | etap 8, K3: 11 ciągów elementów z GS1 General Specifications 26.0 (`testdata/vectors/gs1.txt`); 16 macierzy koderów odniesienia równych co do modułu symbolom biblioteki (9 QR: ZXingWriter i qrencode, wersje 1–25; 7 Data Matrix: dmtxwrite, 10×10–144×144 i dwa prostokąty); zmiana reguły 3 oceny masek QR: wybór maski zgodny z ZXingWriter w 200 z 200 próbek (ADR 0002, pkt 10) |
+| 2026-11-27 | `154a1f0` + narzędzie z następnego commita | przez PDF (K8): QR 956 / 956, Data Matrix 1000 / 1000, Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ITF-14 po 1000 / 1000 (1000 próbek na symbolikę, ziarno 1; `gopdfgo` `5de1cdb`, raster 300 dpi, moduł 0,5 mm dla 2D i ITF-14, 0,33 mm dla pozostałych 1D) | — | etap 8: kandydat `gobarcodego-pdf`; arkusz próbny `docs/print-test`; pakiet dowodów `tools/evidence` (87 testów, 65 wymagań z testem, który przeszedł); metodologia `methodology.md` |
 
 Przebiegi pośrednie etapu 3 (to samo ziarno), które zmieniły koder: (1) 4000 próbek, libdmtx nie odczytał żadnego
 z 158 symboli 144×144 → zmiana przeplotu słów korekcji (ADR 0003, pkt 5); (2) rozmiar 8995 / 9000: w 5 próbkach

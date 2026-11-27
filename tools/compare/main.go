@@ -9,6 +9,8 @@
 //	go run . read -n 100000                           # K1: wszystkie symboliki, kandydat gobarcodego
 //	go run . size -n 100000 -symbology qr,datamatrix  # K2
 //	go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzia na koderze odniesienia
+//	go run . read -candidate gobarcodego-pdf -gopdfgo P -gopdfgo-fonts D -n 200   # K8
+//	go run . sheet -out ../../docs/print-test -gopdfgo P -gopdfgo-fonts D   # K8: arkusz próbny do wydruku: SVG w PDF, raster 300 dpi
 //
 // Opcja -out zapisuje pełny raport JSON (ziarno, wersje programów, liczniki, pokrycie, lista rozbieżności).
 // Kod wyjścia 1 oznacza niespełnione kryterium, 2 błąd użycia albo brak programu odniesienia.
@@ -56,6 +58,8 @@ func main() {
 	cand := fs.String("candidate", candidateName, "encoder under test: gobarcodego, or a reference encoder to check the tool itself")
 	out := fs.String("out", "", "write the full JSON report to this file")
 	index := fs.Int("index", -1, "gen: print only the sample with this index")
+	fs.StringVar(&gopdfgoPath, "gopdfgo", gopdfgoPath, "path to the gopdfgo program, for -candidate gobarcodego-pdf (default: $GOPDFGO)")
+	fs.StringVar(&gopdfgoFonts, "gopdfgo-fonts", gopdfgoFonts, "font directory for gopdfgo (default: $GOPDFGO_FONTS)")
 	fs.Parse(os.Args[2:])
 
 	syms, err := parseSymbologies(*symFlag)
@@ -86,6 +90,11 @@ func main() {
 				enc.Encode(s)
 			}
 		}
+	case "sheet":
+		if *out == "" {
+			fatal(fmt.Errorf("sheet needs -out with a directory"))
+		}
+		writeSheet(*out)
 	case "read", "size":
 		measure(cmd, syms, *cand, *seed, *n, *scale, *out)
 	default:
@@ -94,7 +103,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: compare tools | gen | read | size [flags]; see the package comment")
+	fmt.Fprintln(os.Stderr, "usage: compare tools | gen | read | size | sheet [flags]; see the package comment")
 	os.Exit(2)
 }
 
@@ -203,7 +212,8 @@ func measure(cmd string, syms []gen.Symbology, candName string, seed uint64, n, 
 				}
 				fmt.Println()
 			}
-			if r.Compared > 0 && r.notLargerShare() < 0.99 {
+			// K2 liczy się wobec symboli odniesienia niosących te same bajty (ADR 0001).
+			if t := r.SameBytes; t.Compared > 0 && 100*(t.Smaller+t.Equal) < 99*t.Compared {
 				failed = true
 			}
 		}

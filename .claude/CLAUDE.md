@@ -54,6 +54,11 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
 - szczegóły, których nie ma w źródłach publicznych (koniec symbolu Data Matrix, bloki 144×144), ustalamy pomiarem
   w obie strony: dekodery zewnętrzne czytają nasze symbole, a `internal/verify` czyta symbole koderów odniesienia
   z ich obrazów (`TestVerifyReadsReferenceDataMatrix`);
+- etap 8 w toku (2026-11-27): zrobione K3 (`testdata/vectors`, `TestVectors`), K8 przez PDF (kandydat
+  `gobarcodego-pdf` w `tools/compare`), arkusz próbny (`docs/print-test`), pakiet dowodów (`tools/evidence`)
+  i metodologia (`docs/methodology.md`); czekają: pełny pomiar K1/K2 na 100 000 próbek (surowe wyniki do
+  `docs/measurements`), kampania fuzzingu 24 h w kolejce Synology (`~/fuzz/gobarcodego/<commit>`), wydruk i skan
+  arkusza przez właściciela, odsyłacze z README do liczb;
 - nowy koder dopisuje się w czterech miejscach: `candidateSupports` i `candidateEncode` w
   `tools/compare/candidate.go`, `fuzzTargets` w `fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
   dekoder w `internal/verify`;
