@@ -1,0 +1,48 @@
+# Pytania otwarte
+
+1. **Teksty norm.** ISO/IEC 18004 (QR), 16022 (Data Matrix), 15417 (Code 128), 15420 (EAN/UPC), 16390 (ITF) są płatne
+   i nie wchodzą do kontekstu sesji. Rekomendacja: piszemy ze źródeł publicznych z `../provenance.md`, a rozstrzygnięcia
+   bez źródła publicznego (np. szczegóły minimalizacji kodowań Data Matrix) potwierdzamy zgodnością z dekoderami (K1)
+   i zapisujemy w ADR. Czy właściciel ma dostęp do tych norm i może sprawdzać pojedyncze punkty poza sesją?
+   **Odpowiedź właściciela (2026-11-27):** dostępu nie ma, spróbuje normy zdobyć. Etap 0 nie czeka: piszemy ze źródeł
+   publicznych, a wątpliwości do sprawdzenia w normie zbieramy tutaj jako listę punktów (pytanie, symbolika, czego
+   dotyczy), żeby właściciel mógł je sprawdzić poza sesją, gdy normy będą dostępne. Teksty norm nadal nie trafiają do
+   repozytorium ani do kontekstu sesji.
+   Punkty do sprawdzenia w normach (stan 2026-11-27):
+   - ISO/IEC 16022, kodowania C40/Text/X12, koniec symbolu: czy przy jednym wolnym słowie po pełnej trójce i braku
+     danych norma każe pisać słowo powrotu 254 (tak robimy, za koderami odniesienia), czy wypełnienie 129; czy
+     ostatnie słowo ASCII bez słowa powrotu może być parą cyfr (tak robimy, za libdmtx);
+   - ISO/IEC 16022, EDIFACT: czy reguła „najwyżej dwa słowa do końca symbolu po pełnej czwórce → ASCII bez
+     wartości kończącej” jest sformułowana tak, jak ją stosujemy (ADR 0003, pkt 4);
+   - ISO/IEC 16022, 144×144: kolejność przeplotu słów korekcji między blokami (ADR 0003, pkt 5);
+   - ISO/IEC 18004: brak punktów.
+2. **Podział z modułem UDI odbiorcy.** Rekomendacja: `gs1` tu zawiera tylko składnię (tabela AI, FNC1, cyfry kontrolne);
+   znaczenie danych UDI, wymagane AI i formaty dat po stronie odbiorcy.
+   Stan 2026-11-27: `gs1` zrobiony według tej rekomendacji (ADR 0005); czeka na potwierdzenie właściciela.
+3. **HRI.** Czy biblioteka ma też rysować tekst pod symbolami 1D (wtedy potrzebny font i metryki, jak w `gomermaidgo`),
+   czy tylko zwracać napis? Rekomendacja: tylko napis w v1; układ etykiety należy do szablonu odbiorcy.
+4. **Kolejne symboliki.** PDF417 (dokumenty przewozowe), Aztec (bilety), DotCode (tytoń), rMQR: po v1, jeśli pojawi się
+   odbiorca.
+5. **Wzorce wydruku.** Czy dodajemy pomocnik minimalnego rozmiaru modułu według zastosowania (np. tabela wymiarów
+   symboli GS1 dla opieki zdrowotnej z GS1 General Specifications), żeby szablon etykiety mógł sprawdzić, czy symbol
+   jest drukowalny? Rekomendacja: tak, w `gs1`, jako dane z odwołaniem do rozdziału specyfikacji GS1.
+6. **libdmtx w skali 4 (K1).** `dmtxread` 0.7.5 z domyślnymi ustawieniami nie znajduje części symboli prostokątnych
+   w PNG o skali 4 (pomiar 2026-11-27 na symbolach z własnego kodera libdmtx: 3 z 2000 i 1 z 6000), choć czyta je
+   z innym ustawieniem szukania (`-q 10`, `-S 2`) albo w skali 5 i większej. `tools/compare` powtarza więc nieudany
+   odczyt z tymi dwiema opcjami; po tej zmianie 10 000 z 10 000. Rekomendacja: uznać to za odczyt w rozumieniu K1
+   (ten sam obraz, ten sam dekoder, inne ustawienie lokalizatora) i dopisać to do K1 w ADR 0001. Alternatywa:
+   podnieść skalę PNG dla Data Matrix do 8.
+7. **Kanji z tekstu UTF-8 a K2.** zxing-cpp zamienia tekst japoński z UTF-8 na Shift JIS i zapisuje go w trybie
+   kanji (13 bitów na znak zamiast 24), więc jego symbol jest mniejszy, ale niesie inne bajty niż podane. Nasz koder
+   nie zmienia bajtów (ADR 0002), dlatego w klasach `kana` i `mixed` generatora jest większy, a K2 liczone wprost
+   wypada poniżej 99% (pomiar w `../testing.md`). Rekomendacja: (a) K2 liczyć wobec symboli odniesienia niosących te
+   same bajty (narzędzie podaje już tę liczbę osobno) i dopisać to do ADR 0001; (b) zamianę UTF-8 → Shift JIS
+   z tabelą JIS X 0208 odłożyć za v1, bo u odbiorców nie ma tekstów japońskich. Alternatywa: dodać tabelę
+   (publiczny plik mapowania Unicode, ok. 14 KB danych) i opcję, która zmienia niesione bajty.
+   **Odpowiedź właściciela (2026-11-27):** zgoda na rekomendację. K2 liczymy wobec symboli odniesienia niosących te
+   same bajty (dopisane do ADR 0001); zamiana UTF-8 → Shift JIS odłożona za v1.
+8. **Domyślny nagłówek ECI w QR.** Dla tekstu UTF-8 spoza ASCII koder domyślnie dopisuje ECI 26 (12 bitów). Oba
+   dekodery z K1 czytają takie symbole; libqrencode nagłówka nie pisze, więc w ok. 0,7% próbek jego symbol jest
+   o wersję mniejszy. Rekomendacja: zostawić ECI domyślnie (czytnik nie musi zgadywać kodowania polskich znaków)
+   i opisać różnicę w `../differences.md`. Alternatywa: domyślnie bez nagłówka, ECI na życzenie.
+   **Odpowiedź właściciela (2026-11-27):** zgoda na rekomendację: ECI 26 zostaje domyślne (ADR 0002).

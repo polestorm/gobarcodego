@@ -1,0 +1,107 @@
+# Testy i porównania
+
+## Warstwy
+
+| Warstwa | Gdzie | Co sprawdza |
+|---|---|---|
+| wymagania | `requirements/*.md`, `TestRequirementsCovered` | każde wymaganie ma test; każde `REQ:` wskazuje istniejące wymaganie |
+| wektory | `testdata/vectors/`, `TestVectors` | przykłady GS1 i publiczne przykłady QR (K3) |
+| własna wyrocznia | `internal/verify` | zakodowane → odczytane z idealnej macierzy = dane wejściowe; dla Data Matrix także symbole koderów odniesienia odczytane z ich obrazów (`tools/compare`) |
+| odczyt zewnętrzny | `tools/compare` (osobny moduł) | PNG przez zxing-cpp, zbar, libdmtx (K1) |
+| sprawność | `tools/compare` | wersja i rozmiar wobec libqrencode, zxing-cpp, libdmtx (K2) |
+| umowa SVG | `TestSVGContract` | bez `id`, `<defs>`, `url(#)`, `<script>`, `<text>`; jedna ścieżka; mm; strefa ciszy (K6) |
+| powtarzalność | `TestDeterministic` | te same bajty |
+| odporność | `FuzzEncode` | bez paniki; wynik odczytany przez wyrocznię albo jawny błąd (K5) |
+| wydajność | `BenchmarkEncode` | K7 |
+
+## Narzędzie `tools/compare`
+
+Osobny moduł Go (biblioteka pozostaje bez zależności). Programy odniesienia uruchamia jako czarną skrzynkę; na macOS
+instaluje je `brew install zxing-cpp zbar dmtx-utils qrencode`.
+
+```
+cd tools/compare
+go run . tools                                    # programy odniesienia i ich wersje
+go run . gen  -symbology qr -n 5                  # próbki generatora (JSON); -index N odtwarza jedną
+go run . read -n 100000 -out read.json            # K1
+go run . size -n 100000 -out size.json            # K2 (QR i Data Matrix)
+go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzia na koderze odniesienia
+```
+
+- **Dane** wytwarza `internal/gen` z ziarna: próbka zależy tylko od symboliki, ziarna i numeru. Klasy danych i poziomy
+  korekcji wynikają z numeru próbki (równe udziały), długość jest losowa z rozkładem wyrównującym wersje i rozmiary.
+  `TestPinned` przypina strumień skrótem, więc pomiar wystarczy podpisać ziarnem i liczbą próbek.
+- **Odczyt (K1):** symbol w PNG (skala 4) czytają dwa dekodery: zxing-cpp i zbar (QR, 1D) albo zxing-cpp i libdmtx
+  (Data Matrix). Zgodność to równość bajtów; dla danych tekstowych wystarcza równość treści po zamianie na UTF-8
+  przez dekoder (liczona osobno jako `readByText`). Dla GS1 zxing-cpp musi zgłosić identyfikator symboliki GS1
+  (`]Q3`, `]d2`, `]C1`), a libdmtx FNC1 na początku. Odmowa „za dużo danych” jest liczona osobno i nie jest błędem.
+- **Sprawność (K2):** wersję QR i rozmiar Data Matrix każdego kodera odczytuje z jego obrazu zxing-cpp, tak samo dla
+  kandydata i dla odniesień; porównanie z najmniejszym symbolem spośród koderów odniesienia.
+- **Raport** (`-out`): ziarno, commit, wersje programów, liczniki, pokrycie klas, wersji i poziomów, pierwsze 50
+  rozbieżności z numerami próbek.
+
+Przed publikacją dochodzą: dokument metodologii po angielsku i surowe wyniki przebiegów w repozytorium
+(`.claude/CLAUDE.md`).
+
+### Programy odniesienia: zachowania ustalone pomiarem (2026-11-27)
+
+Wersje: zxing-cpp 3.2.0 (ZXingWriter zbudowany „with zint backend”), zbar 0.23.95, dmtx-utils 0.7.5 z libdmtx 0.7.8,
+qrencode 4.1.1; Homebrew, macOS arm64.
+
+| Program | Zachowanie | Co z tym robimy |
+|---|---|---|
+| ZXingReader, zbarimg | UPC-A zgłaszają jako EAN-13 z zerem na początku | porównanie z danymi poprzedzonymi zerem |
+| zbarimg | nie odróżnia GS1 od zwykłych danych; separatory GS zwraca | GS1 potwierdza zxing-cpp |
+| zbarimg | bez `-Sbinary` zgaduje zestaw znaków treści bajtowej QR; tekst UTF-8 bez ECI i mieszanki z Shift JIS potrafi odczytać błędnie (symbole z ZXingWriter: 34 z 1987) | bajty z `-Sbinary`, treść tylko jako druga próba; wybór kodowania tekstu w QR rozstrzygamy w etapie 2 pomiarem na zbar |
+| dmtxread | bez `-G` gubi FNC1; z `-G 29` wypisuje GS także za początkowy FNC1 | GS1 czytamy z `-G 29` i oczekujemy GS na początku |
+| dmtxread | nie rozumie ECI: sekwencję ECI wypisuje jako dane (symbole z `ZXingWriter -binary`) | wniosek dla etapu 3: Data Matrix bez ECI, chyba że wywołujący o nie poprosi |
+| dmtxread | w skali 4 gubi część symboli prostokątnych (8×32, 16×36) przy domyślnym szukaniu | druga i trzecia próba z `-q 10` i `-S 2`; pytanie otwarte 6 |
+| ZXingWriter | Data Matrix: bez `forceSquare` wybiera rozmiary DMRE (np. 26×40) spoza ECC 200 | zawsze `forceSquare`; prostokąty porównujemy tylko z dmtxwrite |
+| dmtxread | symbol 144×144 czyta tylko wtedy, gdy słowo korekcji j należy do bloku j mod 10; ZXingReader czyta także wariant z numeracją ciągłą | koder pisze wariant czytany przez oba (ADR 0003) |
+| dmtxwrite, ZXingWriter | po C40, Text albo X12 z jednym wolnym słowem i bez danych piszą słowo powrotu 254 | koder robi tak samo; `internal/verify` przyjmuje też wypełnienie |
+| ZXingWriter | dane spoza UTF-8 przyjmuje tylko z pliku (`-binary`) i dodaje wtedy ECI 899 | symbol bywa większy; to wynik odniesienia, nie błąd |
+| qrencode | bez `-8` ucina dane na pierwszym bajcie zerowym | dane z NUL kodujemy z `-8` |
+| zbarimg | z domyślnymi ustawieniami szuka wszystkich symbolik i w gęstym QR znajduje czasem fałszywy kod 1D, który dopisuje do wyniku (5 z 17 349) | narzędzie włącza tylko oczekiwaną symbolikę (`-Sdisable -S<nazwa>.enable`) |
+| qrencode | nie koduje GS1 (FNC1) ani trybu kanji z UTF-8 | dla GS1 QR odniesieniem jest tylko ZXingWriter |
+
+## Pomiary
+
+| Data | Commit | Odczyt (zgodne / próbki) | Sprawność (nie większe / próbki) | Uwagi |
+|---|---|---|---|---|
+| 2026-11-27 | brak (przed pierwszym commitem) | — | — | etap 0: biblioteka bez koderów; sprawdzone samo narzędzie, tabela niżej |
+| 2026-11-27 | brak (przed pierwszym commitem) | — | — | etap 1: `internal/rs` (GF(256), Reed–Solomon, BCH); 7 wymagań RS, wszystkie z testem; publiczne wektory QR 1-M i Data Matrix „123456” odtworzone; `BenchmarkCheck` (blok 116 + 30 słów): 3,6 µs, Apple Silicon, `go test -bench` |
+| 2026-11-27 | brak (przed pierwszym commitem) | QR: 17 349 / 17 349 (zxing-cpp 3.2.0 i zbar 0.23.95; 18 000 próbek, ziarno 1, 651 odmów „za dużo danych”, wszystkie 40 wersji) | QR: 7608 / 8944 = 85,06% wobec wszystkich odniesień; 8599 / 8658 = 99,32% wobec odniesień niosących te same bajty (9000 próbek, ziarno 1) | etap 2: `qr`, `render`, `internal/verify`; `go run . read -symbology qr -n 18000` i `size -symbology qr -n 9000`; większe symbole: kana 940, mixed 360, utf8 36 (pytania 7 i 8); 30 wymagań z testem; `BenchmarkEncode` (adres 62 znaki): 0,17 ms; fuzzing lokalny 40 s bez błędu (to nie K5) |
+| 2026-11-27 | brak (przed pierwszym commitem) | Data Matrix: 17 999 / 17 999 (zxing-cpp 3.2.0 i libdmtx 0.7.8; 18 000 próbek, ziarno 1, 1 odmowa „za dużo danych”, wszystkie 30 rozmiarów, 9 klas danych) | Data Matrix: 9000 / 9000 = 100% (1 mniejszy, 8999 równych; odniesienia dmtxwrite i ZXingWriter; 9000 próbek, ziarno 1) | etap 3: `datamatrix`, dekoder w `internal/verify`; `go run . read -symbology datamatrix -n 18000` i `size -symbology datamatrix -n 9000`; `internal/verify` czyta symbole obu koderów odniesienia (600 z 600 dmtxwrite, 363 z 363 ZXingWriter, `TestVerifyReadsReferenceDataMatrix`); 45 wymagań z testem; `BenchmarkEncode` (etykieta GS1, kodowanie i SVG): 0,010 ms; fuzzing lokalny 60 s bez błędu (to nie K5) |
+| 2026-11-27 | brak (przed pierwszym commitem) | Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ITF-14: każda 18 000 / 18 000 (zxing-cpp 3.2.0 i zbar 0.23.95; ziarno 1, bez odmów i błędów) | — (K2 dotyczy QR i Data Matrix) | etap 4: `linear`, dekodery 1D w `internal/verify`; `go run . read -symbology S -n 18000` dla każdej symboliki; ITF-14 z poziomymi kreskami ramki; 57 wymagań z testem; `BenchmarkCode128` (GS1-128, 39 znaków, kodowanie i SVG): 0,13 ms; fuzzing lokalny 30 s bez błędu (to nie K5) |
+| 2026-11-27 | brak (przed pierwszym commitem) | — (bez nowych symbolik; próbka K1 w `go test` modułu `tools/compare` przechodzi) | — | etap 5: `gs1` (tabela 224 wpisów ze słownika GS1, commit `c63d8a1`, suma w `internal/gs1table/README.md`); 65 wymagań z testem; `Parse` i `Format` zgodne w obie strony z 2000 próbek generatora pomiarów; `FuzzParse` lokalnie 20 s bez błędu |
+
+Przebiegi pośrednie etapu 3 (to samo ziarno), które zmieniły koder: (1) 4000 próbek, libdmtx nie odczytał żadnego
+z 158 symboli 144×144 → zmiana przeplotu słów korekcji (ADR 0003, pkt 5); (2) rozmiar 8995 / 9000: w 5 próbkach
+dmtxwrite był mniejszy, bo ostatnią parę cyfr po C40 albo Text zapisuje jednym słowem ASCII bez słowa powrotu →
+koder robi teraz to samo (ADR 0003, pkt 4).
+
+### Sprawdzenie narzędzia na koderach odniesienia (2026-11-27)
+
+Kandydatem jest koder odniesienia, nie `gobarcodego`; pomiar pokazuje, że potok (generator, PNG, dwa dekodery,
+porównanie) nie zgłasza fałszywych rozbieżności. Ziarno 1, skala 4, MacBook (darwin/arm64), polecenia
+`go run . read|size -candidate K -symbology S -n N`.
+
+| Symbolika | Kandydat | Próbki | Zakodowane | Oba dekodery | Uwagi |
+|---|---|---|---|---|---|
+| QR | qrencode | 2000 | 1696 | 1696 | 222 próbki GS1 poza zakresem qrencode, 82 odmowy „za dużo danych”; 40 wersji |
+| QR | zxing | 2000 | 1987 | 1953 | 34 rozbieżności w zbar: zgadywanie zestawu znaków (tabela wyżej) |
+| Data Matrix | dmtxwrite | 10 000 | 10 000 | 10 000 | 30 rozmiarów (24 kwadratowe, 6 prostokątnych) |
+| Data Matrix | zxing | 2000 | 1505 | 1205 | 495 prostokątów poza zakresem; 300 rozbieżności w libdmtx, w obejrzanych przypadkach (pierwsze 5) ECI 899 z `-binary` |
+| Code 128 | zxing | 2000 | 2000 | 2000 | |
+| GS1-128 | zxing | 2000 | 2000 | 2000 | |
+| EAN-13 | zxing | 2000 | 2000 | 2000 | |
+| EAN-8 | zxing | 2000 | 2000 | 2000 | |
+| UPC-A | zxing | 2000 | 2000 | 2000 | |
+| ITF-14 | zxing | 2000 | 2000 | 2000 | |
+
+Sprawność koderów odniesienia między sobą (to poprzeczka K2 dla etapów 2 i 3):
+
+| Symbolika | Kandydat | Odniesienie | Porównane | Mniejszy | Równy | Większy | Uwagi |
+|---|---|---|---|---|---|---|---|
+| QR | qrencode | zxing | 1765 | 24 | 1455 | 286 | qrencode większy dla kana i danych mieszanych (brak trybu kanji), mniejszy dla binarnych i UTF-8 (zxing dodaje ECI) |
+| Data Matrix | dmtxwrite | zxing | 1505 | 28 | 1477 | 0 | tylko kwadraty |
