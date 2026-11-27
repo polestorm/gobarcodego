@@ -1,0 +1,21 @@
+# Symbol kodera odniesienia odczytany z jego obrazu; wytwarza go TestMatrixVectors w tools/compare.
+symbology: datamatrix
+source: dmtxwrite (dmtxwrite version 0.7.5; libdmtx version 0.7.8)
+options: rows=16 columns=16
+data: 303132333435363738393031323334353637383930313233
+#.#.#.#.#.#.#.#.
+##.###...#..####
+#.#####.#..##.#.
+#..#.###...#.###
+#.#..##.###..##.
+##...#...#.###.#
+#..##...##......
+#####.#######.##
+#.#.##.##.##..#.
+###.####...#...#
+#...##.####..#..
+##.#.#.#...###.#
+#####.##.#.#..#.
+#.#.##.###...#.#
+######.###.##.#.
+################

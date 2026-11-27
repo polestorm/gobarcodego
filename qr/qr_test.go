@@ -412,8 +412,15 @@ func TestMaskSelection(t *testing.T) {
 		{".......", 5},
 		{"#.###.#....", 40},
 		{"....#.###.#", 40},
-		{"....#.###.#....", 80},
+		{"....#.###.#....", 40},
 		{"#####.#####", 6},
+		// Krawędź symbolu liczy się jako jasna (strefa ciszy).
+		{"#.###.#", 40},
+		{"#.###.#.#.#", 40},
+		{"#.#.#.###.#.", 40},
+		{"#.#.#.###.#.#.#.#", 0},
+		{"#...#.###.#...#", 0},
+		{"..#.###.#...#", 40},
 	} {
 		if got := linePenalty(line(c.line)); got != c.want {
 			t.Errorf("linePenalty(%s) = %d, want %d", c.line, got, c.want)

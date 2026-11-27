@@ -369,11 +369,9 @@ func penalty(modules []bool, size int) int {
 	return p + 10*(abs(100*dark-50*total)/(5*total))
 }
 
-// finderLike to układ 1:1:3:1:1 z czterema jasnymi modułami po jednej stronie, w obu kierunkach.
-var finderLike = [2][11]bool{
-	{true, false, true, true, true, false, true, false, false, false, false},
-	{false, false, false, false, true, false, true, true, true, false, true},
-}
+// finderLike to układ ciemny, jasny, trzy ciemne, jasny, ciemny (1:1:3:1:1), taki jak przekrój wzorca
+// wyszukiwania.
+var finderLike = [7]bool{true, false, true, true, true, false, true}
 
 func linePenalty(line []bool) int {
 	p, run := 0, 1
@@ -387,15 +385,24 @@ func linePenalty(line []bool) int {
 		}
 		run = 1
 	}
-	for i := 0; i+11 <= len(line); i++ {
-		for _, pattern := range finderLike {
-			match := true
-			for k := 0; k < 11 && match; k++ {
-				match = line[i+k] == pattern[k]
+	// Reguła 3: układ 1:1:3:1:1 z czterema jasnymi modułami przed nim albo za nim kosztuje 40, raz na
+	// wystąpienie. Poza krawędzią symbolu jest strefa ciszy, więc brakujące moduły liczą się jako jasne. Ten
+	// odczyt reguły odtwarza wybór maski kodera odniesienia zxing-cpp (ADR 0002, pkt 10).
+	light := func(from, to int) bool {
+		for k := max(from, 0); k < min(to, len(line)); k++ {
+			if line[k] {
+				return false
 			}
-			if match {
-				p += 40
-			}
+		}
+		return true
+	}
+	for i := 0; i+7 <= len(line); i++ {
+		match := true
+		for k := 0; k < 7 && match; k++ {
+			match = line[i+k] == finderLike[k]
+		}
+		if match && (light(i-4, i) || light(i+7, i+11)) {
+			p += 40
 		}
 	}
 	return p

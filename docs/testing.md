@@ -5,7 +5,7 @@
 | Warstwa | Gdzie | Co sprawdza |
 |---|---|---|
 | wymagania | `requirements/*.md`, `TestRequirementsCovered` | każde wymaganie ma test; każde `REQ:` wskazuje istniejące wymaganie |
-| wektory | `testdata/vectors/`, `TestVectors` | przykłady GS1 i publiczne przykłady QR (K3) |
+| wektory | `testdata/vectors/`, `TestVectors`; `TestMatrixVectors` w `tools/compare` | ciągi elementów z GS1 General Specifications; macierze QR i Data Matrix równe co do modułu symbolom koderów odniesienia (K3) |
 | własna wyrocznia | `internal/verify` | zakodowane → odczytane z idealnej macierzy = dane wejściowe; dla Data Matrix także symbole koderów odniesienia odczytane z ich obrazów (`tools/compare`) |
 | odczyt zewnętrzny | `tools/compare` (osobny moduł) | PNG przez zxing-cpp, zbar, libdmtx (K1) |
 | sprawność | `tools/compare` | wersja i rozmiar wobec libqrencode, zxing-cpp, libdmtx (K2) |
@@ -62,6 +62,8 @@ qrencode 4.1.1; Homebrew, macOS arm64.
 | ZXingWriter | dane spoza UTF-8 przyjmuje tylko z pliku (`-binary`) i dodaje wtedy ECI 899 | symbol bywa większy; to wynik odniesienia, nie błąd |
 | qrencode | bez `-8` ucina dane na pierwszym bajcie zerowym | dane z NUL kodujemy z `-8` |
 | zbarimg | z domyślnymi ustawieniami szuka wszystkich symbolik i w gęstym QR znajduje czasem fałszywy kod 1D, który dopisuje do wyniku (5 z 17 349) | narzędzie włącza tylko oczekiwaną symbolikę (`-Sdisable -S<nazwa>.enable`) |
+| qrencode | maskę wybiera inaczej niż ZXingWriter (zgodność w 129 z 200 próbek); biblioteka zgadza się z ZXingWriter w 200 z 200 | wzorcem wyboru maski jest ZXingWriter (ADR 0002, pkt 10) |
+| ZXingWriter | część danych podanych jako argument kończy program wyjątkiem (`stoi: no conversion`) | próbka liczy się jako brak odniesienia |
 | qrencode | nie koduje GS1 (FNC1) ani trybu kanji z UTF-8 | dla GS1 QR odniesieniem jest tylko ZXingWriter |
 
 ## Pomiary
@@ -74,6 +76,7 @@ qrencode 4.1.1; Homebrew, macOS arm64.
 | 2026-11-27 | brak (przed pierwszym commitem) | Data Matrix: 17 999 / 17 999 (zxing-cpp 3.2.0 i libdmtx 0.7.8; 18 000 próbek, ziarno 1, 1 odmowa „za dużo danych”, wszystkie 30 rozmiarów, 9 klas danych) | Data Matrix: 9000 / 9000 = 100% (1 mniejszy, 8999 równych; odniesienia dmtxwrite i ZXingWriter; 9000 próbek, ziarno 1) | etap 3: `datamatrix`, dekoder w `internal/verify`; `go run . read -symbology datamatrix -n 18000` i `size -symbology datamatrix -n 9000`; `internal/verify` czyta symbole obu koderów odniesienia (600 z 600 dmtxwrite, 363 z 363 ZXingWriter, `TestVerifyReadsReferenceDataMatrix`); 45 wymagań z testem; `BenchmarkEncode` (etykieta GS1, kodowanie i SVG): 0,010 ms; fuzzing lokalny 60 s bez błędu (to nie K5) |
 | 2026-11-27 | brak (przed pierwszym commitem) | Code 128, GS1-128, EAN-13, EAN-8, UPC-A, ITF-14: każda 18 000 / 18 000 (zxing-cpp 3.2.0 i zbar 0.23.95; ziarno 1, bez odmów i błędów) | — (K2 dotyczy QR i Data Matrix) | etap 4: `linear`, dekodery 1D w `internal/verify`; `go run . read -symbology S -n 18000` dla każdej symboliki; ITF-14 z poziomymi kreskami ramki; 57 wymagań z testem; `BenchmarkCode128` (GS1-128, 39 znaków, kodowanie i SVG): 0,13 ms; fuzzing lokalny 30 s bez błędu (to nie K5) |
 | 2026-11-27 | brak (przed pierwszym commitem) | — (bez nowych symbolik; próbka K1 w `go test` modułu `tools/compare` przechodzi) | — | etap 5: `gs1` (tabela 224 wpisów ze słownika GS1, commit `c63d8a1`, suma w `internal/gs1table/README.md`); 65 wymagań z testem; `Parse` i `Format` zgodne w obie strony z 2000 próbek generatora pomiarów; `FuzzParse` lokalnie 20 s bez błędu |
+| 2026-11-27 | brak (zmiana po `6b29bba`) | — (pełny pomiar na 100 000 próbek zaplanowany na noc) | — | etap 8, K3: 11 ciągów elementów z GS1 General Specifications 26.0 (`testdata/vectors/gs1.txt`); 16 macierzy koderów odniesienia równych co do modułu symbolom biblioteki (9 QR: ZXingWriter i qrencode, wersje 1–25; 7 Data Matrix: dmtxwrite, 10×10–144×144 i dwa prostokąty); zmiana reguły 3 oceny masek QR: wybór maski zgodny z ZXingWriter w 200 z 200 próbek (ADR 0002, pkt 10) |
 
 Przebiegi pośrednie etapu 3 (to samo ziarno), które zmieniły koder: (1) 4000 próbek, libdmtx nie odczytał żadnego
 z 158 symboli 144×144 → zmiana przeplotu słów korekcji (ADR 0003, pkt 5); (2) rozmiar 8995 / 9000: w 5 próbkach
