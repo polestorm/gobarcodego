@@ -56,9 +56,10 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   z ich obrazów (`TestVerifyReadsReferenceDataMatrix`);
 - etap 8 w toku (2026-11-28): zrobione K3 (`testdata/vectors`, `TestVectors`), K8 przez PDF (kandydat
   `gobarcodego-pdf` w `tools/compare`), arkusz próbny (`docs/print-test`), pakiet dowodów (`tools/evidence`),
-  metodologia (`docs/methodology.md`) oraz pełny pomiar K1/K2 na 100 000 próbek (`docs/measurements`; K2
-  spełnione, K1 100% przy powtórkach odczytu liczonych w raporcie, bez nich dwie fałszywe rozbieżności dekoderów:
-  pytanie 6); czekają: decyzja właściciela w pytaniu 6, kampania fuzzingu 24 h w kolejce Synology
+  metodologia (`docs/methodology.md`) oraz pełny pomiar K1/K2 na 100 000 próbek (`docs/measurements`; K1
+  i K2 spełnione; K1 z powtórkami odczytu liczonymi w raporcie, decyzja właściciela z 2026-11-28); decyzje
+  właściciela z 2026-11-28: `gs1` tylko składnia, HRI tylko jako napis, **PDF417 wchodzi do v1 (etap 9)**, tabela
+  wymiarów symboli GS1 w v1 (etap 10); czekają: etapy 9 i 10, kampania fuzzingu 24 h w kolejce Synology
   (`~/fuzz/gobarcodego/<commit>`), wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
 - nowy koder dopisuje się w czterech miejscach: `candidateSupports` i `candidateEncode` w
   `tools/compare/candidate.go`, `fuzzTargets` w `fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
@@ -69,7 +70,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   (`docs/adr/open-questions.md`);
 - wymagania piszemy razem z etapem, w plikach według prefiksów z `requirements/README.md`;
 - najpierw test, potem kod;
-- repozytorium `github.com/polestorm/gobarcodego` (prywatne, do założenia); commit i push tylko na prośbę właściciela.
+- repozytorium `github.com/polestorm/gobarcodego` (prywatne, założone 2026-11-28); commit i push tylko na prośbę właściciela.
 
 Zasady:
 - **czysty rodowód** (`docs/provenance.md`): nie czytaj, nie kopiuj i nie przenoś kodu koderów i dekoderów (zxing,

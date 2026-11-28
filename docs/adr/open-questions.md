@@ -19,13 +19,18 @@
 2. **Podział z modułem UDI odbiorcy.** Rekomendacja: `gs1` tu zawiera tylko składnię (tabela AI, FNC1, cyfry kontrolne);
    znaczenie danych UDI, wymagane AI i formaty dat po stronie odbiorcy.
    Stan 2026-11-27: `gs1` zrobiony według tej rekomendacji (ADR 0005); czeka na potwierdzenie właściciela.
+   **Odpowiedź właściciela (2026-11-28):** zgoda: w `gs1` tylko składnia, znaczenie danych UDI u odbiorcy.
 3. **HRI.** Czy biblioteka ma też rysować tekst pod symbolami 1D (wtedy potrzebny font i metryki, jak w `gomermaidgo`),
    czy tylko zwracać napis? Rekomendacja: tylko napis w v1; układ etykiety należy do szablonu odbiorcy.
+   **Odpowiedź właściciela (2026-11-28):** tylko napis (`Symbol.Text`); biblioteka go nie rysuje.
 4. **Kolejne symboliki.** PDF417 (dokumenty przewozowe), Aztec (bilety), DotCode (tytoń), rMQR: po v1, jeśli pojawi się
    odbiorca.
+   **Odpowiedź właściciela (2026-11-28):** PDF417 wchodzi do v1 (etap 9 w `../roadmap.md`); Aztec, DotCode i rMQR
+   po v1, gdy pojawi się odbiorca.
 5. **Wzorce wydruku.** Czy dodajemy pomocnik minimalnego rozmiaru modułu według zastosowania (np. tabela wymiarów
    symboli GS1 dla opieki zdrowotnej z GS1 General Specifications), żeby szablon etykiety mógł sprawdzić, czy symbol
    jest drukowalny? Rekomendacja: tak, w `gs1`, jako dane z odwołaniem do rozdziału specyfikacji GS1.
+   **Odpowiedź właściciela (2026-11-28):** tak, w v1 (etap 10 w `../roadmap.md`).
 6. **libdmtx w skali 4 (K1).** `dmtxread` 0.7.5 z domyślnymi ustawieniami nie znajduje części symboli prostokątnych
    w PNG o skali 4 (pomiar 2026-11-27 na symbolach z własnego kodera libdmtx: 3 z 2000 i 1 z 6000), choć czyta je
    z innym ustawieniem szukania (`-q 10`, `-S 2`) albo w skali 5 i większej. `tools/compare` powtarza więc nieudany
@@ -41,6 +46,9 @@
    szukania i podaje w raporcie liczbę takich powtórek (`retried`). Rekomendacja bez zmian, rozszerzona na zxing-cpp:
    uznać odczyt po powtórce za odczyt w rozumieniu K1, z liczbą powtórek podaną obok wyniku. Bez tej zgody wynik
    K1 to 99 997 z 99 998 (Data Matrix) i 99 999 ze 100 000 (Code 128), pozostałe symboliki 100%.
+   **Odpowiedź właściciela (2026-11-28):** zgoda na rekomendację, z zastrzeżeniem, że liczą się bezpieczeństwo,
+   powtarzalność i możliwość walidacji. Odczyt po powtórce tym samym dekoderem na tym samym obrazie liczy się w K1;
+   narzędzie podaje liczbę powtórek, a wynik bez powtórek zapisujemy obok (dopisane do ADR 0001).
 7. **Kanji z tekstu UTF-8 a K2.** zxing-cpp zamienia tekst japoński z UTF-8 na Shift JIS i zapisuje go w trybie
    kanji (13 bitów na znak zamiast 24), więc jego symbol jest mniejszy, ale niesie inne bajty niż podane. Nasz koder
    nie zmienia bajtów (ADR 0002), dlatego w klasach `kana` i `mixed` generatora jest większy, a K2 liczone wprost

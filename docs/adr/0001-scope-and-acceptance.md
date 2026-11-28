@@ -30,14 +30,14 @@ mierzonym, nie domniemanym.
 5. **Własny dekoder macierzy w testach** (`internal/verify`): odczytuje idealną macierz (bez przetwarzania obrazu)
    z powrotem do danych. Daje wyrocznię dla fuzzingu bez programów zewnętrznych; niezależność zapewniają dekodery
    zewnętrzne w K1.
-6. **Poza zakresem:** dekodowanie obrazów, ocena jakości druku, Micro QR, rMQR, PDF417, Aztec, MaxiCode, DotCode,
-   Structured Append.
+6. **Poza zakresem:** dekodowanie obrazów, ocena jakości druku, Micro QR, rMQR, Aztec, MaxiCode, DotCode,
+   Structured Append. PDF417 wchodzi do v1 decyzją właściciela z 2026-11-28 (etap 9 w `../roadmap.md`).
 
 ## Kryteria gotowości
 
 | # | Kryterium | Miara |
 |---|---|---|
-| K1 | odczyt | ≥ 100 000 losowych danych na symbolikę, rozłożonych na wszystkie wersje i rozmiary, tryby, poziomy korekcji i GS1; PNG w skali 4; 100% odczytanych identycznie przez co najmniej 2 niezależne dekodery (QR, Code 128, GS1-128, EAN, UPC-A, ITF-14: zxing-cpp i zbar; Data Matrix: zxing-cpp i libdmtx) |
+| K1 | odczyt | ≥ 100 000 losowych danych na symbolikę, rozłożonych na wszystkie wersje i rozmiary, tryby, poziomy korekcji i GS1; PNG w skali 4; 100% odczytanych identycznie przez co najmniej 2 niezależne dekodery (QR, Code 128, GS1-128, EAN, UPC-A, ITF-14: zxing-cpp i zbar; Data Matrix: zxing-cpp i libdmtx); odczyt niezgodny albo pusty wolno powtórzyć tym samym dekoderem na tym samym obrazie z innym ustawieniem szukania symbolu, a liczbę takich powtórek i wynik bez nich podaje się obok wyniku (decyzja właściciela z 2026-11-28, pytanie 6) |
 | K2 | sprawność | wersja QR i rozmiar Data Matrix nie większe niż najlepszy z koderów odniesienia (libqrencode, zxing-cpp, libdmtx) dla ≥ 99% danych; porównujemy z symbolami odniesienia, które niosą te same bajty co podane (koder odniesienia, który przekodował dane, np. UTF-8 na Shift JIS, nie liczy się dla tej próbki; decyzja właściciela z 2026-11-27); każdy większy opisany w `../differences.md` |
 | K3 | wektory | przykłady z GS1 General Specifications (dane po FNC1) i publicznie opisane przykłady QR (macierz co do modułu przy ustalonej wersji, poziomie, masce i segmentach) |
 | K4 | wymagania | każde wymaganie ma test; testy przechodzą |
