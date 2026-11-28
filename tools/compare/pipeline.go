@@ -155,6 +155,8 @@ func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir
 					how, _ := match(s, second, r)
 					return how != ""
 				})
+			} else if second == "verify" {
+				others[i] = verifyRead(p, scale)
 			} else {
 				others[i] = zbarRead(sym, p)
 			}
@@ -257,7 +259,7 @@ func measureSize(cand *encoder, sym gen.Symbology, seed uint64, n, scale int, di
 	rep := sizeReport{Symbology: sym, Samples: n}
 	var refs []*encoder
 	for i := range encoders {
-		if e := &encoders[i]; e.name != cand.name && e.name != candidateName && e.supports(gen.Sample{Symbology: sym, Level: "M"}) {
+		if e := &encoders[i]; e.name != cand.name && e.name != candidateName && e.name != pdfCandidateName && e.supports(gen.Sample{Symbology: sym, Level: "M"}) {
 			refs = append(refs, e)
 			rep.References = append(rep.References, e.name)
 		}
@@ -266,6 +268,10 @@ func measureSize(cand *encoder, sym gen.Symbology, seed uint64, n, scale int, di
 		var samples []gen.Sample
 		for i := start; i < min(start+batchSize, n); i++ {
 			s := gen.One(sym, seed, i)
+			// Sprawność PDF417 mierzymy liczbą słów danych, która nie zależy od kształtu; wymuszona liczba
+			// kolumn tylko dodawałaby odmowy (ZXingWriter zwiększa liczbę kolumn, gdy dane się nie mieszczą,
+			// a biblioteka odmawia).
+			s.Columns = 0
 			if !cand.supports(s) {
 				rep.Unsupported++
 				continue
@@ -298,6 +304,12 @@ func measureSize(cand *encoder, sym gen.Symbology, seed uint64, n, scale int, di
 				errs[at[i]] = subErrs[i]
 				if subErrs[i] == nil {
 					versions[at[i]] = read[p].Version
+					if sym == gen.PDF417 {
+						// ZXingReader nie podaje rozmiaru PDF417, a pole symbolu zależy od wybranego
+						// kształtu i poziomu korekcji. Miarą jest liczba słów danych przed wypełnieniem,
+						// odczytana z obrazu własnym dekoderem macierzy, tak samo dla każdego kodera.
+						versions[at[i]] = verifyRead(p, scale).Version
+					}
 					how, _ := match(sub[i], "zxing", read[p])
 					same[at[i]] = how == "bytes"
 					os.Remove(p)

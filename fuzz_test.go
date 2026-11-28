@@ -12,6 +12,7 @@ import (
 	"github.com/polestorm/gobarcodego/internal/svgcheck"
 	"github.com/polestorm/gobarcodego/internal/verify"
 	"github.com/polestorm/gobarcodego/linear"
+	"github.com/polestorm/gobarcodego/pdf417"
 	"github.com/polestorm/gobarcodego/qr"
 	"github.com/polestorm/gobarcodego/render"
 )
@@ -34,6 +35,7 @@ var fuzzTargets = []fuzzTarget{
 	{"ean8", fuzzLinear(linear.EAN8, func(s *barcode.Symbol) (*verify.LinearResult, error) { return verify.EAN(s, 7, 7) }, 7, 7, false, true)},
 	{"upca", fuzzLinear(linear.UPCA, func(s *barcode.Symbol) (*verify.LinearResult, error) { return verify.EAN(s, 9, 9) }, 9, 9, false, true)},
 	{"itf14", fuzzLinear(linear.ITF14, verify.ITF14, 10, 10, false, true)},
+	{"pdf417", fuzzPDF417},
 }
 
 // fuzzLinear buduje cel dla symboliki 1D: opt niesie wysokość i ramkę. Dla symbolik cyfrowych (digits) dane
@@ -153,6 +155,49 @@ func fuzzDataMatrix(t *testing.T, data []byte, opt uint32) {
 	}
 	svg := render.SVG(sym, render.Options{})
 	if v := svgcheck.Check(svg, svgcheck.Expect{QuietLeft: 1, QuietRight: 1, QuietTop: 1, QuietBottom: 1}); len(v) > 0 {
+		t.Fatalf("SVG contract: %v", v)
+	}
+}
+
+// fuzzPDF417: opt niesie poziom korekcji, liczbę wierszy i kolumn, wysokość wiersza i ECI (także wartości spoza
+// zakresu, czyli błąd opcji).
+//
+// REQ: DET-002 PDF-013
+func fuzzPDF417(t *testing.T, data []byte, opt uint32) {
+	o := pdf417.Options{
+		Level: pdf417.Level(opt&15) - 1, Columns: int(opt >> 4 & 31), RowHeight: int(opt >> 9 & 7),
+		ECI: pdf417.ECI(opt>>12&3) - 1,
+	}
+	if opt>>14&1 != 0 {
+		o.Rows = int(opt >> 15 & 127)
+	}
+	if opt>>22&7 == 7 {
+		o.ECI = pdf417.ECI(opt >> 12)
+	}
+	sym, err := pdf417.Encode(data, o)
+	if err != nil {
+		var e *barcode.Error
+		if !errors.As(err, &e) || sym != nil {
+			t.Fatalf("error %v (%T) with symbol %v", err, err, sym != nil)
+		}
+		if e.Code == barcode.InvalidData && len(data) > 0 {
+			t.Fatalf("PDF417 accepts any bytes, got %v", err)
+		}
+		return
+	}
+	got, err := verify.PDF417(sym)
+	if err != nil {
+		t.Fatalf("%+v: %v", o, err)
+	}
+	if !bytes.Equal(got.Data, data) {
+		t.Fatalf("%+v: decoded %q, want %q", o, got.Data, data)
+	}
+	if o.Columns != 0 && got.Cols != o.Columns || o.Rows != 0 && got.Rows != o.Rows || o.Level != pdf417.LevelAuto && got.Level != int(o.Level-pdf417.Level0) ||
+		o.RowHeight != 0 && got.RowHeight != o.RowHeight || o.ECI > 0 && got.ECI != int(o.ECI) || o.ECI == pdf417.ECINone && got.ECI != -1 {
+		t.Fatalf("%+v: decoded %d rows × %d columns, level %d, row height %d, ECI %d", o, got.Rows, got.Cols, got.Level, got.RowHeight, got.ECI)
+	}
+	svg := render.SVG(sym, render.Options{})
+	if v := svgcheck.Check(svg, svgcheck.Expect{QuietLeft: 2, QuietRight: 2, QuietTop: 2, QuietBottom: 2}); len(v) > 0 {
 		t.Fatalf("SVG contract: %v", v)
 	}
 }

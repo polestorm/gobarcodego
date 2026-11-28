@@ -84,7 +84,7 @@ func qrencode(s gen.Sample, path string, scale int) error {
 
 var zxingFormat = map[gen.Symbology]string{
 	gen.QR: "QRCode", gen.DataMatrix: "DataMatrix", gen.Code128: "Code128", gen.GS1128: "Code128",
-	gen.EAN13: "EAN13", gen.EAN8: "EAN8", gen.UPCA: "UPCA", gen.ITF14: "ITF14",
+	gen.EAN13: "EAN13", gen.EAN8: "EAN8", gen.UPCA: "UPCA", gen.ITF14: "ITF14", gen.PDF417: "PDF417",
 }
 
 // zxingSupports: Data Matrix zamawiamy w ZXingWriter tylko kwadratowy (opcja forceSquare). Bez niej ZXingWriter
@@ -102,6 +102,9 @@ func zxingWrite(s gen.Sample, path string, scale int) error {
 	}
 	if s.Symbology == gen.DataMatrix {
 		opts = append(opts, "forceSquare")
+	}
+	if s.Columns > 0 {
+		opts = append(opts, "columns="+strconv.Itoa(s.Columns))
 	}
 	text := string(s.Data)
 	if s.GS1 {

@@ -14,13 +14,18 @@ func decodersFor(sym gen.Symbology) [2]string {
 	if sym == gen.DataMatrix {
 		return [2]string{"zxing", "dmtx"}
 	}
+	if sym == gen.PDF417 {
+		// Drugiego niezależnego dekodera PDF417 jeszcze nie ma (pytanie 9 w docs/adr/open-questions.md):
+		// obok zxing-cpp czyta własny dekoder idealnej macierzy, co nie spełnia K1.
+		return [2]string{"zxing", "verify"}
+	}
 	return [2]string{"zxing", "zbar"}
 }
 
 // zxingFormatName to nazwa, którą ZXingReader podaje w polu Format. UPC-A zgłasza jako EAN-13 z zerem na początku.
 var zxingFormatName = map[gen.Symbology]string{
 	gen.QR: "QR Code", gen.DataMatrix: "Data Matrix", gen.Code128: "Code 128", gen.GS1128: "Code 128",
-	gen.EAN13: "EAN-13", gen.EAN8: "EAN-8", gen.UPCA: "EAN-13", gen.ITF14: "ITF",
+	gen.EAN13: "EAN-13", gen.EAN8: "EAN-8", gen.UPCA: "EAN-13", gen.ITF14: "ITF", gen.PDF417: "PDF417",
 }
 
 // gs1Identifier to identyfikator symboliki, którym dekoder potwierdza dane GS1 (FNC1 na pierwszej pozycji).

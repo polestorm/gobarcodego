@@ -38,11 +38,15 @@ func TestPinned(t *testing.T) {
 		EAN8:       "40692e45bb54f9fc",
 		UPCA:       "62b18272a38f373b",
 		ITF14:      "042f7f543e64ccf7",
+		PDF417:     "90765862a2e4c2d5",
 	}
 	for _, sym := range Symbologies {
 		h := sha256.New()
 		for _, s := range Samples(sym, 1, 300) {
 			fmt.Fprintf(h, "%d|%s|%s|%x|%v|%s|%s|%v\n", s.Index, s.Symbology, s.Class, s.Data, s.GS1, s.Elements, s.Level, s.Rect)
+			if s.Columns != 0 { // pole dodane z PDF417; pozostałe skróty się nie zmieniają
+				fmt.Fprintf(h, "columns %d\n", s.Columns)
+			}
 		}
 		if got := hex.EncodeToString(h.Sum(nil))[:16]; got != want[sym] {
 			t.Errorf("%s: digest %s, want %s", sym, got, want[sym])
@@ -153,6 +157,12 @@ func TestClasses(t *testing.T) {
 		"ascii":   func(s Sample) bool { return onlyFrom(s.Data, allPrintable()) },
 	})
 	check(Code128, Code128Classes, nil)
+	check(PDF417, PDF417Classes, map[string]func(Sample) bool{
+		"digits": func(s Sample) bool { return onlyFrom(s.Data, digitSet) },
+		"upper":  func(s Sample) bool { return onlyFrom(s.Data, upperSet+" ") },
+		"ascii":  func(s Sample) bool { return onlyFrom(s.Data, allPrintable()) },
+		"utf8":   text,
+	})
 }
 
 // allPrintable to znaki 0x20–0x7E po kolei.

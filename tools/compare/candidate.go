@@ -8,6 +8,7 @@ import (
 	"github.com/polestorm/gobarcodego/datamatrix"
 	"github.com/polestorm/gobarcodego/internal/gen"
 	"github.com/polestorm/gobarcodego/linear"
+	"github.com/polestorm/gobarcodego/pdf417"
 	"github.com/polestorm/gobarcodego/qr"
 	"github.com/polestorm/gobarcodego/render"
 )
@@ -35,6 +36,13 @@ func candidateSymbol(s gen.Sample) (*barcode.Symbol, error) {
 			opt.Shape = datamatrix.ShapeRectangle
 		}
 		return datamatrix.Encode(s.Data, opt)
+	}
+	if s.Symbology == gen.PDF417 {
+		opt := pdf417.Options{Columns: s.Columns}
+		if s.Level != "" {
+			opt.Level = pdf417.Level0 + pdf417.Level(s.Level[0]-'0')
+		}
+		return pdf417.Encode(s.Data, opt)
 	}
 	if encode, ok := linearEncoders[s.Symbology]; ok {
 		return encode(s.Data, linear.Options{})

@@ -23,10 +23,11 @@ const (
 	EAN8       Symbology = "ean8"
 	UPCA       Symbology = "upca"
 	ITF14      Symbology = "itf14"
+	PDF417     Symbology = "pdf417"
 )
 
 // Symbologies to wszystkie symboliki v1 w ustalonej kolejności (kolejność wchodzi do strumienia losowego).
-var Symbologies = []Symbology{QR, DataMatrix, Code128, GS1128, EAN13, EAN8, UPCA, ITF14}
+var Symbologies = []Symbology{QR, DataMatrix, Code128, GS1128, EAN13, EAN8, UPCA, ITF14, PDF417}
 
 // Sample to jedna próbka: dane do zakodowania i opcje, które pomiar ma rozłożyć na całą przestrzeń symboliki.
 type Sample struct {
@@ -40,8 +41,11 @@ type Sample struct {
 	// GS1 mówi, że symbol ma nieść dane GS1 (FNC1 na początku); Elements to te same dane w zapisie z nawiasami.
 	GS1      bool
 	Elements string
-	// Level to poziom korekcji QR: "L", "M", "Q" albo "H"; pusty dla innych symbolik.
+	// Level to poziom korekcji QR ("L", "M", "Q" albo "H") albo PDF417 ("0"–"8"; pusty to wybór kodera);
+	// pusty dla innych symbolik.
 	Level string
+	// Columns to wymuszona liczba kolumn danych PDF417; 0 zostawia wybór koderowi.
+	Columns int
 	// Rect prosi o prostokątny symbol Data Matrix.
 	Rect bool
 }
@@ -74,6 +78,8 @@ func One(sym Symbology, seed uint64, index int) Sample {
 		s.Class, s.Data = "digits", withCheckDigit(digits(r, 11))
 	case ITF14:
 		s.Class, s.Data = "digits", withCheckDigit(digits(r, 13))
+	case PDF417:
+		genPDF417(r, &s)
 	default:
 		panic(fmt.Sprintf("gen: unknown symbology %q", sym))
 	}
@@ -246,6 +252,54 @@ func genCode128(r *rand.Rand, s *Sample) {
 			func(r *rand.Rand, n int) []byte { return fromSet(r, upperSet, n) },
 			func(r *rand.Rand, n int) []byte { return fromSet(r, lowerSet, n) },
 			printable,
+		})
+	}
+}
+
+// PDF417Classes to klasy danych PDF417: "digits" ćwiczy tryb liczbowy, "upper" i "text" podtryby tekstowe,
+// "binary" i "utf8" tryb bajtowy, "mixed" przełączanie trybów.
+var PDF417Classes = []string{"digits", "upper", "text", "ascii", "utf8", "binary", "mixed"}
+
+// genPDF417: klasa i poziom korekcji wynikają z numeru próbki (poziomy 0–8 i wybór kodera, równe udziały);
+// co druga dziesiątka próbek w klasie wymusza losową liczbę kolumn. Długość jest skalowana do miejsca, jakie
+// zostaje po słowach korekcji, żeby odmowy „za dużo danych” nie dominowały.
+func genPDF417(r *rand.Rand, s *Sample) {
+	s.Class = PDF417Classes[s.Index%len(PDF417Classes)]
+	block := s.Index / len(PDF417Classes)
+	room := 925
+	if lv := block % 10; lv < 9 {
+		s.Level = string(rune('0' + lv))
+		room = 928 - 2<<lv - 3
+	} else {
+		room = 925 - 64
+	}
+	if block/10%2 == 1 {
+		s.Columns = 1 + r.IntN(30)
+	}
+	limit := func(perCodeword float64) int { return spread(r, int(float64(room)*perCodeword)) }
+	text := func(r *rand.Rand, n int) []byte {
+		return fromSet(r, upperSet+lowerSet+lowerSet+digitSet+"   .,;:-/()'\"\r\n", n)
+	}
+	switch s.Class {
+	case "digits":
+		s.Data = fromSet(r, digitSet, limit(2.9))
+	case "upper":
+		s.Data = fromSet(r, upperSet+" ", limit(2))
+	case "text":
+		s.Data = text(r, limit(1.5))
+	case "ascii":
+		s.Data = printable(r, limit(1.2))
+	case "utf8":
+		s.Data = utf8Text(r, limit(0.5))
+	case "binary":
+		s.Data = binary(r, limit(1.2))
+	case "mixed":
+		s.Data = mixed(r, limit(1.2), []func(*rand.Rand, int) []byte{
+			func(r *rand.Rand, n int) []byte { return fromSet(r, digitSet, n) },
+			func(r *rand.Rand, n int) []byte { return fromSet(r, upperSet+" ", n) },
+			text,
+			printable,
+			binary,
 		})
 	}
 }

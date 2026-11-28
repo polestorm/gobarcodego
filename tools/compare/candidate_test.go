@@ -60,6 +60,22 @@ func TestCandidateLinear(t *testing.T) {
 	}
 }
 
+// TestCandidatePDF417: mała próbka odczytu i sprawności PDF417. Odczyt: zxing-cpp i własny dekoder macierzy.
+// Sprawność: własny dekoder czyta przy okazji każdy symbol kodera odniesienia, czyli potwierdza budowę symbolu
+// i tablicę wzorców w drugą stronę.
+func TestCandidatePDF417(t *testing.T) {
+	needPrograms(t)
+	dir := t.TempDir()
+	r := measureRead(encoderByName(candidateName), gen.PDF417, 4, 140, 4, dir, nil)
+	if !r.ok() || r.Encoded < 100 {
+		t.Errorf("%d encoded, %d read by both, %d encode error(s): %+v", r.Encoded, r.ReadByBoth, r.EncodeErrors, r.Failures)
+	}
+	s := measureSize(encoderByName(candidateName), gen.PDF417, 4, 140, 4, dir, nil)
+	if s.Unreadable > 0 || s.SameBytes.Larger > 0 || s.SameBytes.Compared < 100 {
+		t.Errorf("size: %+v", s)
+	}
+}
+
 // TestQRInfoCopies sprawdza niezależnie każdą kopię informacji o formacie i wersji: po wymazaniu jednej kopii
 // dekodery muszą odczytać symbol z drugiej. Błąd położenia jednej kopii nie wyszedłby w zwykłym odczycie, bo
 // dekoderom wystarcza jedna.

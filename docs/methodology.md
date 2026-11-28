@@ -8,7 +8,7 @@ the raw result of every run quoted in the documentation is in `docs/measurements
 
 | Measure | Question | Programs involved |
 |---|---|---|
-| Read rate | Is every generated symbol decoded to exactly the input data by two independent decoders? | zxing-cpp and zbar (QR, linear); zxing-cpp and libdmtx (Data Matrix) |
+| Read rate | Is every generated symbol decoded to exactly the input data by two independent decoders? | zxing-cpp and zbar (QR, linear); zxing-cpp and libdmtx (Data Matrix); zxing-cpp only for PDF417 (see below) |
 | Size | Is the QR version, or the Data Matrix size, no larger than that of the best reference encoder? | libqrencode, zxing-cpp (ZXingWriter), libdmtx (dmtxwrite) |
 | Read rate through PDF | The same as the read rate, but the symbol is written as SVG, placed in an HTML page, converted to PDF by gopdfgo and rasterised at 300 dpi | gopdfgo, Poppler (pdftoppm), the decoders above |
 
@@ -51,7 +51,10 @@ level has an equal share. The classes are:
 - Data Matrix: digits, printable ASCII, upper case, lower case, the X12 set, the EDIFACT set, binary, mixed
   runs, GS1 element strings; every fourth sample asks for a rectangular symbol;
 - Code 128: digits, ASCII, upper case, control characters, mixed; GS1-128: GS1 element strings;
-- EAN-13, EAN-8, UPC-A, ITF-14: random digits with a valid check digit.
+- EAN-13, EAN-8, UPC-A, ITF-14: random digits with a valid check digit;
+- PDF417: digits, upper case, mixed-case text with punctuation, printable ASCII, UTF-8 text, binary, mixed
+  runs; error correction levels 0 to 8 and the encoder's own choice in equal shares; every other group of ten
+  samples forces a random number of columns from 1 to 30.
 
 Lengths are random with a distribution that spreads the samples over all QR versions and all Data Matrix
 sizes instead of concentrating them in the largest ones. Every report lists how many symbols of each version or
@@ -119,6 +122,22 @@ symbol that decodes to different bytes than were given; gobarcodego never change
 which gobarcodego is larger is listed in the report, and each cause is described in `docs/differences.md`. The
 command exits with status 1 when fewer than 99% of the symbols are no larger than the smallest reference
 symbol carrying the same bytes.
+
+### PDF417
+
+For PDF417 the measure is the number of data codewords before padding, because the area of the symbol depends
+on the chosen shape and error correction level, and ZXingReader does not report a size for PDF417. The number
+is read from the image of each symbol by the module's own decoder (`internal/verify`), the same way for
+gobarcodego and for ZXingWriter (`ecLevel=<level>`). Samples are encoded without a forced number of columns:
+ZXingWriter silently adds columns when the data does not fit the requested number, while gobarcodego refuses.
+ZXingWriter always starts the data with an ECI header (two codewords), which counts towards its size.
+
+PDF417 has one external decoder among the reference programs (zxing-cpp; zbar 0.23.95 does not read PDF417).
+The read measurement therefore pairs it with the module's own decoder of the ideal matrix, which is not an
+independent decoder; the report names the pair as `zxing` and `verify`.
+
+The table of codeword patterns used by the encoder was itself established with the tool
+(`go run . pdf417table`, see `internal/pdf417table/README.md`).
 
 ## Read rate through PDF
 

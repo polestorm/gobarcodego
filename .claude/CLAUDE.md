@@ -1,7 +1,7 @@
 # gobarcodego — instrukcje dla Claude Code
 
 Projekt: generator kodów kreskowych i dwuwymiarowych w czystym Go (QR, Data Matrix ECC 200, Code 128, GS1-128,
-EAN/UPC, ITF-14) z zapisem do SVG i PNG. Cele: zero cgo i zero zależności poza biblioteką standardową, każdy symbol
+EAN/UPC, ITF-14, PDF417) z zapisem do SVG i PNG. Cele: zero cgo i zero zależności poza biblioteką standardową, każdy symbol
 odczytywalny przez niezależne dekodery, symbole nie większe niż u uznanych koderów, SVG gotowe do druku i do osadzenia
 w HTML i PDF, powtarzalny wynik co do bajta. Projekt jest agnostyczny wobec odbiorców.
 
@@ -59,7 +59,11 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   metodologia (`docs/methodology.md`) oraz pełny pomiar K1/K2 na 100 000 próbek (`docs/measurements`; K1
   i K2 spełnione; K1 z powtórkami odczytu liczonymi w raporcie, decyzja właściciela z 2026-11-28); decyzje
   właściciela z 2026-11-28: `gs1` tylko składnia, HRI tylko jako napis, **PDF417 wchodzi do v1 (etap 9)**, tabela
-  wymiarów symboli GS1 w v1 (etap 10); czekają: etapy 9 i 10, kampania fuzzingu 24 h w kolejce Synology
+  wymiarów symboli GS1 w v1 (etap 10); etap 9 zrobiony 2026-11-28 (`pdf417`,
+  tablica wzorców z pomiaru: `internal/pdf417table`, `internal/pdf417tab`, dekoder w `internal/verify`,
+  `docs/adr/0006-pdf417.md`); czekają: pytanie 9 (drugi dekoder PDF417, potwierdzenie tablicy z pomiaru),
+  **etap 10** (tabela wymiarów symboli GS1), nowa kampania fuzzingu 24 h z celem `pdf417` (kampania
+  `154a1f0` w kolejce go nie obejmuje), kampania fuzzingu 24 h w kolejce Synology
   (`~/fuzz/gobarcodego/<commit>`), wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
 - nowy koder dopisuje się w czterech miejscach: `candidateSupports` i `candidateEncode` w
   `tools/compare/candidate.go`, `fuzzTargets` w `fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
@@ -76,7 +80,7 @@ Zasady:
 - **czysty rodowód** (`docs/provenance.md`): nie czytaj, nie kopiuj i nie przenoś kodu koderów i dekoderów (zxing,
   zxing-cpp, libqrencode, libdmtx, zint, zbar, boombuler/barcode, skip2/go-qrcode, yeqown/go-qrcode,
   makiuchi-d/gozxing, rsc.io/qr i podobnych). Wolno uruchamiać je jako czarną skrzynkę;
-- **teksty norm płatnych** (ISO/IEC 18004, 16022, 15417, 15420, 16390) nie trafiają do repozytorium ani do kontekstu
+- **teksty norm płatnych** (ISO/IEC 18004, 16022, 15417, 15420, 16390, 15438) nie trafiają do repozytorium ani do kontekstu
   sesji (tak jak normy PKN w innych projektach). Piszemy ze źródeł publicznych wymienionych w `docs/provenance.md`;
   wątpliwość, której nie rozstrzyga źródło publiczne ani dekodery, zapisujemy jako pytanie do właściciela;
 - **zero zależności i zero cgo**: `go.mod` w katalogu głównym nie ma sekcji `require`; narzędzia porównawcze w osobnych

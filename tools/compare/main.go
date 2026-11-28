@@ -102,6 +102,13 @@ func main() {
 		if err := enc.encode(gen.One(syms[0], *seed, *index), *out, *scale); err != nil {
 			fatal(err)
 		}
+	case "pdf417table":
+		if *out == "" {
+			fatal(fmt.Errorf("pdf417table needs -out with a file name"))
+		}
+		if err := pdf417Table(*out, *seed); err != nil {
+			fatal(err)
+		}
 	case "sheet":
 		if *out == "" {
 			fatal(fmt.Errorf("sheet needs -out with a directory"))
@@ -184,7 +191,7 @@ func measure(cmd string, syms []gen.Symbology, candName string, seed uint64, n, 
 	}
 	failed := false
 	for _, sym := range syms {
-		if cmd == "size" && sym != gen.QR && sym != gen.DataMatrix {
+		if cmd == "size" && sym != gen.QR && sym != gen.DataMatrix && sym != gen.PDF417 {
 			continue // K2 dotyczy wersji QR i rozmiaru Data Matrix
 		}
 		start := time.Now()

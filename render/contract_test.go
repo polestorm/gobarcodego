@@ -10,6 +10,7 @@ import (
 	"github.com/polestorm/gobarcodego/internal/gen"
 	"github.com/polestorm/gobarcodego/internal/svgcheck"
 	"github.com/polestorm/gobarcodego/linear"
+	"github.com/polestorm/gobarcodego/pdf417"
 	"github.com/polestorm/gobarcodego/render"
 )
 
@@ -100,6 +101,28 @@ func contractCases(t *testing.T) []contractCase {
 				},
 			})
 		}
+	}
+	for i := 0; i < 14; i++ {
+		s := gen.One(gen.PDF417, 5, i)
+		if len(s.Data) > 300 {
+			s.Data = s.Data[:300]
+		}
+		sym, err := pdf417.Encode(s.Data, pdf417.Options{RowHeight: []int{0, 4}[i%2]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		mm := []float64{0, 0.33}[i%2]
+		ropt := render.Options{ModuleMM: mm}
+		if mm == 0 {
+			mm = 1
+		}
+		cases = append(cases, contractCase{
+			name: fmt.Sprintf("pdf417 sample %d", i), svg: render.SVG(sym, ropt),
+			expect: svgcheck.Expect{
+				Width: float64(sym.Width + 4), Height: float64(sym.Height + 4), ModuleMM: mm,
+				QuietLeft: 2, QuietRight: 2, QuietTop: 2, QuietBottom: 2,
+			},
+		})
 	}
 	return cases
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/polestorm/gobarcodego/internal/verify"
 	"regexp"
 	"strconv"
 	"strings"
@@ -116,6 +117,21 @@ func zxingRead(paths []string, format string) map[string]reading {
 		}
 	}
 	return res
+}
+
+// verifyRead czyta obraz PDF417 własnym dekoderem idealnej macierzy (internal/verify). To nie jest dekoder
+// niezależny w rozumieniu K1; zastępuje drugi dekoder zewnętrzny, dopóki go nie ma.
+func verifyRead(path string, scale int) reading {
+	sym, err := symbolFromPNG(path, scale)
+	if err != nil {
+		return reading{Err: err.Error()}
+	}
+	sym.QuietLeft, sym.QuietRight, sym.QuietTop, sym.QuietBottom = 2, 2, 2, 2 // obraz ma strefę ciszy; ramka ciemnych pikseli jej nie niesie
+	got, err := verify.PDF417(sym)
+	if err != nil {
+		return reading{Err: err.Error()}
+	}
+	return reading{Found: true, Bytes: got.Data, Version: strconv.Itoa(got.DataCodewords)}
 }
 
 // zbarSymbology to nazwa symboliki w ustawieniach zbar. UPC-A zbar zgłasza jako EAN-13.

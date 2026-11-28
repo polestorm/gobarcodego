@@ -13,13 +13,15 @@
   pakietu `gs1` jest z niego wytwarzana. To dane opisujące system GS1, nie kod kodera; nagłówek pliku wymienia
   wśród autorów projekty BWIPP i Zint, dlatego decyzję podjął właściciel (ADR 0005). Linterów i innego kodu
   z tamtych projektów nie czytamy;
+- **tablica wzorców słów kodowych PDF417**: ustalona pomiarem na koderze odniesienia jako czarnej skrzynce
+  (`internal/pdf417table/README.md`, ADR 0006); to dane definiujące symbolikę, nie kod kodera;
 - literatura o kodach Reed–Solomona i BCH oraz arytmetyce ciał skończonych.
 
 ## Czego nie robimy
 
 - nie czytamy, nie kopiujemy i nie przenosimy kodu koderów i dekoderów: zxing, zxing-cpp, libqrencode, libdmtx, zint,
   zbar, boombuler/barcode, skip2/go-qrcode, yeqown/go-qrcode, makiuchi-d/gozxing, rsc.io/qr i ich portów;
-- nie wczytujemy do kontekstu ani do repozytorium tekstów norm płatnych (ISO/IEC 18004, 16022, 15417, 15420, 16390).
+- nie wczytujemy do kontekstu ani do repozytorium tekstów norm płatnych (ISO/IEC 18004, 16022, 15417, 15420, 16390, 15438).
 
 ## Co wolno
 

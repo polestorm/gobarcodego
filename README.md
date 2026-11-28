@@ -1,10 +1,10 @@
 # gobarcodego
 
 Generates barcodes in pure Go and writes them as SVG or PNG: QR Code, Data Matrix ECC 200, Code 128, GS1-128,
-GS1 DataMatrix, GS1 QR, EAN-13, EAN-8, UPC-A and ITF-14. No cgo, no dependencies outside the Go standard library.
+GS1 DataMatrix, GS1 QR, EAN-13, EAN-8, UPC-A, ITF-14 and PDF417. No cgo, no dependencies outside the Go standard library.
 
 Status: in development. All symbologies, package gs1 and SVG/PNG output work; the 24-hour fuzzing run
-and the print test are still to come; PDF417 is planned for the first release. Measurements: [docs/testing.md](docs/testing.md), method in
+and the print test are still to come; PDF417 is new and has been measured with one external decoder so far. Measurements: [docs/testing.md](docs/testing.md), method in
 [docs/methodology.md](docs/methodology.md), raw results in [docs/measurements](docs/measurements).
 
 API:
@@ -14,6 +14,8 @@ sym, err := qr.Encode([]byte("https://example.com/d/F-31/3"), qr.Options{Level: 
 svg := render.SVG(sym, render.Options{ModuleMM: 0.5})        // mm units, quiet zone included, one <path>
 
 ean, err := linear.EAN13([]byte("590123412345"), linear.Options{})   // check digit appended; ean.Text for HRI
+
+doc, err := pdf417.Encode([]byte("Shipment 00340123450000000018"), pdf417.Options{})
 
 data, err := gs1.Parse("(01)09506000134352(17)261231(10)AB-12")
 dm, err := datamatrix.Encode(data, datamatrix.Options{GS1: true})
@@ -31,7 +33,8 @@ Goals:
 - **GS1 done right**: FNC1 placement from the Application Identifier table, check digits;
 - **deterministic**: the same input and options give the same bytes.
 
-Not in scope: decoding images, print quality grading, Micro QR, rMQR, Aztec, MaxiCode, DotCode,
+Not in scope: decoding images, print quality grading, Micro QR, rMQR, Aztec, MaxiCode, DotCode, MicroPDF417,
+Macro PDF417,
 QR Structured Append (one message split across several symbols), human-readable text
 under linear symbols (the caller lays it out; the library returns the text).
 

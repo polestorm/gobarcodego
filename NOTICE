@@ -10,5 +10,8 @@ Copyright (c) 2020-2021 Zint Project. https://zint.org.uk/
 Copyright (c) 2021-2025 GS1 AISBL
 Source and checksum: internal/gs1table/README.md.
 
+The table of PDF417 codeword patterns (internal/pdf417tab/table_gen.go) was established by measuring symbols
+written by a reference encoder run as a black box; see internal/pdf417table/README.md.
+
 Test data by other authors is not covered by the licence of gobarcodego. Sources, licences and checksums are in
 testdata/README.md.

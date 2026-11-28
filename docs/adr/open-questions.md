@@ -15,7 +15,10 @@
    - ISO/IEC 16022, EDIFACT: czy reguła „najwyżej dwa słowa do końca symbolu po pełnej czwórce → ASCII bez
      wartości kończącej” jest sformułowana tak, jak ją stosujemy (ADR 0003, pkt 4);
    - ISO/IEC 16022, 144×144: kolejność przeplotu słów korekcji między blokami (ADR 0003, pkt 5);
-   - ISO/IEC 18004: brak punktów.
+   - ISO/IEC 18004: brak punktów;
+   - ISO/IEC 15438 (PDF417, też płatna): tablica wzorców słów kodowych z pomiaru (`internal/pdf417table`)
+     do porównania z tablicą normy; reguła dopełniania niepełnej pary w trybie tekstowym; domyślna
+     interpretacja bajtów bez ECI.
 2. **Podział z modułem UDI odbiorcy.** Rekomendacja: `gs1` tu zawiera tylko składnię (tabela AI, FNC1, cyfry kontrolne);
    znaczenie danych UDI, wymagane AI i formaty dat po stronie odbiorcy.
    Stan 2026-11-27: `gs1` zrobiony według tej rekomendacji (ADR 0005); czeka na potwierdzenie właściciela.
@@ -63,3 +66,11 @@
    o wersję mniejszy. Rekomendacja: zostawić ECI domyślnie (czytnik nie musi zgadywać kodowania polskich znaków)
    i opisać różnicę w `../differences.md`. Alternatywa: domyślnie bez nagłówka, ECI na życzenie.
    **Odpowiedź właściciela (2026-11-27):** zgoda na rekomendację: ECI 26 zostaje domyślne (ADR 0002).
+9. **PDF417: tablica wzorców i drugi dekoder (2026-11-28).** (a) Tablicy wzorców słów kodowych nie ma w źródłach
+   publicznych, więc została ustalona pomiarem na koderze odniesienia jako czarnej skrzynce (ADR 0006, pkt 1).
+   Rekomendacja: przyjąć; alternatywa to zakup normy ISO/IEC 15438 i przepisanie tablicy poza sesją.
+   (b) K1 wymaga dwóch niezależnych dekoderów, a dla PDF417 mamy jeden (zxing-cpp); zbar go nie czyta.
+   Kandydat: pakiet Pythona `pdf417decoder` 1.0.8 (PyPI), uruchamiany jako czarna skrzynka z osobnego środowiska
+   wirtualnego; instalacja nie została wykonana, bo wymaga zgody właściciela. Rekomendacja: zgoda na instalację w `tools/compare/.venv`
+   (poza gitem) i dopisanie do metodologii; alternatywa: uznać dla PDF417 jeden dekoder zewnętrzny plus
+   `internal/verify` i zapisać to jako odstępstwo od K1 w ADR 0001.
