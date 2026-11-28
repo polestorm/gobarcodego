@@ -9,4 +9,5 @@ zmiana po zapisie: w polu `command` ścieżki bezwzględne maszyny pomiarowej za
 |---|---|---|---|
 | `full-154a1f0/` | `154a1f0` | 2026-11-28 | odczyt (K1) wszystkich ośmiu symbolik i sprawność (K2) QR i Data Matrix, po 100 000 próbek, ziarno 1; narzędzie powtarzało tylko pusty odczyt libdmtx |
 | `full-5483600/` | `5483600` (kodery bez zmian od `154a1f0`) | 2026-11-28 | odczyt Data Matrix i Code 128 powtórzony narzędziem, które powtarza także odczyt niezgodny i liczy powtórki (`retried`) |
+| `pdf417-7da738e/` | `7da738e` | 2026-11-28 | PDF417: odczyt (18 000 próbek) i sprawność w słowach danych (9000 próbek), ziarno 1 |
 | `pdf-read-1000.json` | `0741851` | 2026-11-27 | odczyt przez PDF (K8), po 1000 próbek |
