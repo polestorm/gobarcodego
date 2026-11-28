@@ -1,0 +1,46 @@
+2026-11-28 00:00:30 start read datamatrix
+
+datamatrix encoded 99998 of 100000 (unsupported 0, too large 2, errors 0); read identically: zxing 99998, dmtx 99997, both 99997; 30 size(s); 6m34s
+    #95865 binary len 43 : dmtx: read 4 byte(s) "86v\\", want 43 byte(s) "ݶs\xce?X\xeb\xfd\x98)\x96\xf9\x88,\x8a\xdc\xe9;c\x0e\xb7\xfa6\xc0"…
+2026-11-28 00:07:04 done read datamatrix rc=0
+2026-11-28 00:07:04 start size datamatrix
+
+datamatrix vs [dmtxwrite zxing]: compared 99998 of 100000 (unsupported 0); smaller 29, equal 99969, larger 0; not larger 100.00%; no reference 2, unreadable 0; 17m18s
+    vs references carrying the same bytes: compared 99998; smaller 29, equal 99969, larger 0; not larger 100.00%
+2026-11-28 00:24:22 done size datamatrix rc=0
+2026-11-28 00:24:22 start read qr
+
+qr         encoded 96437 of 100000 (unsupported 0, too large 3563, errors 0); read identically: zxing 96437, zbar 96437, both 96437; 40 size(s); 14m50s
+2026-11-28 00:39:12 done read qr rc=0
+2026-11-28 00:39:12 start size qr
+
+qr         vs [qrencode zxing]: compared 99396 of 100000 (unsupported 0); smaller 0, equal 84704, larger 14692; not larger 85.22%; no reference 604, unreadable 0; 26m26s
+    vs references carrying the same bytes: compared 96444; smaller 21, equal 95774, larger 649; not larger 99.33%
+    larger by class: kana 10436 mixed 3952 utf8 304
+2026-11-28 01:05:38 done size qr rc=0
+2026-11-28 01:05:38 start read ean8
+
+ean8       encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 100000, zbar 100000, both 100000; 0 size(s); 6m21s
+2026-11-28 01:12:00 done read ean8 rc=0
+2026-11-28 01:12:00 start read ean13
+
+ean13      encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 100000, zbar 100000, both 100000; 0 size(s); 8m36s
+2026-11-28 01:20:35 done read ean13 rc=0
+2026-11-28 01:20:35 start read upca
+
+upca       encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 100000, zbar 100000, both 100000; 0 size(s); 8m35s
+2026-11-28 01:29:10 done read upca rc=0
+2026-11-28 01:29:10 start read itf14
+
+itf14      encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 100000, zbar 100000, both 100000; 0 size(s); 7m39s
+2026-11-28 01:36:49 done read itf14 rc=0
+2026-11-28 01:36:49 start read gs1-128
+
+gs1-128    encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 100000, zbar 100000, both 100000; 0 size(s); 15m38s
+2026-11-28 01:52:27 done read gs1-128 rc=0
+2026-11-28 01:52:27 start read code128
+
+code128    encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 99999, zbar 100000, both 99999; 0 size(s); 13m46s
+    #65500 digits len 31 : zxing: format "EAN-13", want "Code 128"
+2026-11-28 02:06:13 done read code128 rc=0
+2026-11-28 02:06:13 finished

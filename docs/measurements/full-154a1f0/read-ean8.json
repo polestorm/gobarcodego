@@ -1,0 +1,43 @@
+{
+  "command": "read -symbology ean8 -n 100000 -out ../../out/measure-154a1f0/read-ean8.json",
+  "date": "2026-11-28",
+  "commit": "154a1f0",
+  "host": "darwin/arm64, 10 CPU, go1.26.6",
+  "programs": {
+    "ZXingReader": "ZXingReader version 3.2.0",
+    "ZXingWriter": "ZXingWriter version 3.2.0 (with zint backend)",
+    "dmtxread": "dmtxread version 0.7.5; libdmtx version 0.7.8",
+    "dmtxwrite": "dmtxwrite version 0.7.5; libdmtx version 0.7.8",
+    "qrencode": "qrencode version 4.1.1; Copyright (C) 2006-2017 Kentaro Fukuchi",
+    "zbarimg": "0.23.95"
+  },
+  "candidate": "gobarcodego",
+  "seed": 1,
+  "samplesPerSymbology": 100000,
+  "scale": 4,
+  "read": [
+    {
+      "symbology": "ean8",
+      "decoders": [
+        "zxing",
+        "zbar"
+      ],
+      "samples": 100000,
+      "unsupported": 0,
+      "tooLarge": 0,
+      "encodeErrors": 0,
+      "encoded": 100000,
+      "readBy": {
+        "zbar": 100000,
+        "zxing": 100000
+      },
+      "readByText": {},
+      "readByBoth": 100000,
+      "classes": {
+        "digits": 100000
+      },
+      "sizes": {},
+      "failureCount": 0
+    }
+  ]
+}

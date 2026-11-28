@@ -1,0 +1,50 @@
+{
+  "command": "read -symbology code128 -n 100000 -out ../../out/measure-5483600/read-code128.json",
+  "date": "2026-11-28",
+  "commit": "5483600",
+  "host": "darwin/arm64, 10 CPU, go1.26.6",
+  "programs": {
+    "ZXingReader": "ZXingReader version 3.2.0",
+    "ZXingWriter": "ZXingWriter version 3.2.0 (with zint backend)",
+    "dmtxread": "dmtxread version 0.7.5; libdmtx version 0.7.8",
+    "dmtxwrite": "dmtxwrite version 0.7.5; libdmtx version 0.7.8",
+    "qrencode": "qrencode version 4.1.1; Copyright (C) 2006-2017 Kentaro Fukuchi",
+    "zbarimg": "0.23.95"
+  },
+  "candidate": "gobarcodego",
+  "seed": 1,
+  "samplesPerSymbology": 100000,
+  "scale": 4,
+  "read": [
+    {
+      "symbology": "code128",
+      "decoders": [
+        "zxing",
+        "zbar"
+      ],
+      "samples": 100000,
+      "unsupported": 0,
+      "tooLarge": 0,
+      "encodeErrors": 0,
+      "encoded": 100000,
+      "readBy": {
+        "zbar": 100000,
+        "zxing": 100000
+      },
+      "readByText": {},
+      "readByBoth": 100000,
+      "retried": {
+        "zxing": 1
+      },
+      "classes": {
+        "ascii": 20000,
+        "control": 20000,
+        "digits": 20000,
+        "mixed": 20000,
+        "upper": 20000
+      },
+      "sizes": {},
+      "failureCount": 0
+    }
+  ]
+}

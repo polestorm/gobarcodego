@@ -1,5 +1,5 @@
 {
-  "command": "read -candidate gobarcodego-pdf -gopdfgo /private/tmp/claude-501/-Users-michalglebowski-Documents-Projects-gobarcodego/30b4f906-fc5c-4b91-b83f-37883b2fb049/scratchpad/gopdfgo -gopdfgo-fonts /Users/michalglebowski/Documents/Projects/gopdfgo/testdata/fonts -n 1000 -out /private/tmp/claude-501/-Users-michalglebowski-Documents-Projects-gobarcodego/30b4f906-fc5c-4b91-b83f-37883b2fb049/scratchpad/pdf-read-1000.json",
+  "command": "read -candidate gobarcodego-pdf -gopdfgo <tmp>/gopdfgo -gopdfgo-fonts ../../../gopdfgo/testdata/fonts -n 1000 -out <tmp>/pdf-read-1000.json",
   "date": "2026-11-27",
   "commit": "0741851",
   "host": "darwin/arm64, 10 CPU, go1.26.6",

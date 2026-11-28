@@ -1,0 +1,4 @@
+datamatrix encoded 99998 of 100000 (unsupported 0, too large 2, errors 0); read identically: zxing 99998, dmtx 99998, both 99998; 30 size(s); 6m58s
+    read only on a repeated attempt with other decoder settings: zxing 0, dmtx 115
+code128    encoded 100000 of 100000 (unsupported 0, too large 0, errors 0); read identically: zxing 100000, zbar 100000, both 100000; 0 size(s); 13m37s
+    read only on a repeated attempt with other decoder settings: zxing 1, zbar 0

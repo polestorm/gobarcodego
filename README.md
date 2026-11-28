@@ -3,8 +3,9 @@
 Generates barcodes in pure Go and writes them as SVG or PNG: QR Code, Data Matrix ECC 200, Code 128, GS1-128,
 GS1 DataMatrix, GS1 QR, EAN-13, EAN-8, UPC-A and ITF-14. No cgo, no dependencies outside the Go standard library.
 
-Status: in development. All symbologies, package gs1 and SVG/PNG output work; the full-size measurements,
-the 24-hour fuzzing run and the print test are still to come.
+Status: in development. All symbologies, package gs1 and SVG/PNG output work; the 24-hour fuzzing run
+and the print test are still to come. Measurements: [docs/testing.md](docs/testing.md), method in
+[docs/methodology.md](docs/methodology.md), raw results in [docs/measurements](docs/measurements).
 
 API:
 

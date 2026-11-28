@@ -1,0 +1,91 @@
+{
+  "command": "read -symbology datamatrix -n 100000 -out ../../out/measure-154a1f0/read-datamatrix.json",
+  "date": "2026-11-28",
+  "commit": "154a1f0",
+  "host": "darwin/arm64, 10 CPU, go1.26.6",
+  "programs": {
+    "ZXingReader": "ZXingReader version 3.2.0",
+    "ZXingWriter": "ZXingWriter version 3.2.0 (with zint backend)",
+    "dmtxread": "dmtxread version 0.7.5; libdmtx version 0.7.8",
+    "dmtxwrite": "dmtxwrite version 0.7.5; libdmtx version 0.7.8",
+    "qrencode": "qrencode version 4.1.1; Copyright (C) 2006-2017 Kentaro Fukuchi",
+    "zbarimg": "0.23.95"
+  },
+  "candidate": "gobarcodego",
+  "seed": 1,
+  "samplesPerSymbology": 100000,
+  "scale": 4,
+  "read": [
+    {
+      "symbology": "datamatrix",
+      "decoders": [
+        "zxing",
+        "dmtx"
+      ],
+      "samples": 100000,
+      "unsupported": 0,
+      "tooLarge": 2,
+      "encodeErrors": 0,
+      "encoded": 99998,
+      "readBy": {
+        "dmtx": 99997,
+        "zxing": 99998
+      },
+      "readByText": {},
+      "readByBoth": 99997,
+      "classes": {
+        "ascii": 11111,
+        "binary": 11111,
+        "digits": 11112,
+        "edifact": 11111,
+        "gs1": 11109,
+        "lower": 11111,
+        "mixed": 11111,
+        "upper": 11111,
+        "x12": 11111
+      },
+      "sizes": {
+        "104x104": 3852,
+        "10x10": 3085,
+        "120x120": 6725,
+        "12x12": 1460,
+        "12x26": 3615,
+        "12x36": 3473,
+        "132x132": 5947,
+        "144x144": 4162,
+        "14x14": 1472,
+        "16x16": 2117,
+        "16x36": 5384,
+        "16x48": 7244,
+        "18x18": 2600,
+        "20x20": 1443,
+        "22x22": 2542,
+        "24x24": 1595,
+        "26x26": 1750,
+        "32x32": 3075,
+        "36x36": 2981,
+        "40x40": 2679,
+        "44x44": 2303,
+        "48x48": 2155,
+        "52x52": 1909,
+        "64x64": 4266,
+        "72x72": 4287,
+        "80x80": 3731,
+        "88x88": 4654,
+        "8x18": 2416,
+        "8x32": 2860,
+        "96x96": 4216
+      },
+      "failureCount": 1,
+      "failures": [
+        {
+          "index": 95865,
+          "class": "binary",
+          "length": 43,
+          "rect": true,
+          "detail": "dmtx: read 4 byte(s) \"86v\\\\\", want 43 byte(s) \"ݶs\\xce?X\\xeb\\xfd\\x98)\\x96\\xf9\\x88,\\x8a\\xdc\\xe9;c\\x0e\\xb7\\xfa6\\xc0\"…"
+        }
+      ]
+    }
+  ]
+}

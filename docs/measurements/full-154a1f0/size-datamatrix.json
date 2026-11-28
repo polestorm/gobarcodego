@@ -1,0 +1,42 @@
+{
+  "command": "size -symbology datamatrix -n 100000 -out ../../out/measure-154a1f0/size-datamatrix.json",
+  "date": "2026-11-28",
+  "commit": "154a1f0",
+  "host": "darwin/arm64, 10 CPU, go1.26.6",
+  "programs": {
+    "ZXingReader": "ZXingReader version 3.2.0",
+    "ZXingWriter": "ZXingWriter version 3.2.0 (with zint backend)",
+    "dmtxread": "dmtxread version 0.7.5; libdmtx version 0.7.8",
+    "dmtxwrite": "dmtxwrite version 0.7.5; libdmtx version 0.7.8",
+    "qrencode": "qrencode version 4.1.1; Copyright (C) 2006-2017 Kentaro Fukuchi",
+    "zbarimg": "0.23.95"
+  },
+  "candidate": "gobarcodego",
+  "seed": 1,
+  "samplesPerSymbology": 100000,
+  "scale": 4,
+  "size": [
+    {
+      "symbology": "datamatrix",
+      "references": [
+        "dmtxwrite",
+        "zxing"
+      ],
+      "samples": 100000,
+      "unsupported": 0,
+      "noReference": 2,
+      "bothRefuse": 2,
+      "unreadable": 0,
+      "compared": 99998,
+      "smaller": 29,
+      "equal": 99969,
+      "larger": 0,
+      "sameBytes": {
+        "compared": 99998,
+        "smaller": 29,
+        "equal": 99969,
+        "larger": 0
+      }
+    }
+  ]
+}

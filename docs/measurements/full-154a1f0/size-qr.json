@@ -1,0 +1,585 @@
+{
+  "command": "size -symbology qr -n 100000 -out ../../out/measure-154a1f0/size-qr.json",
+  "date": "2026-11-28",
+  "commit": "154a1f0",
+  "host": "darwin/arm64, 10 CPU, go1.26.6",
+  "programs": {
+    "ZXingReader": "ZXingReader version 3.2.0",
+    "ZXingWriter": "ZXingWriter version 3.2.0 (with zint backend)",
+    "dmtxread": "dmtxread version 0.7.5; libdmtx version 0.7.8",
+    "dmtxwrite": "dmtxwrite version 0.7.5; libdmtx version 0.7.8",
+    "qrencode": "qrencode version 4.1.1; Copyright (C) 2006-2017 Kentaro Fukuchi",
+    "zbarimg": "0.23.95"
+  },
+  "candidate": "gobarcodego",
+  "seed": 1,
+  "samplesPerSymbology": 100000,
+  "scale": 4,
+  "size": [
+    {
+      "symbology": "qr",
+      "references": [
+        "qrencode",
+        "zxing"
+      ],
+      "samples": 100000,
+      "unsupported": 0,
+      "noReference": 604,
+      "bothRefuse": 604,
+      "unreadable": 0,
+      "compared": 99396,
+      "smaller": 0,
+      "equal": 84704,
+      "larger": 14692,
+      "largerByClass": {
+        "kana": 10436,
+        "mixed": 3952,
+        "utf8": 304
+      },
+      "largerList": [
+        {
+          "index": 5,
+          "class": "kana",
+          "length": 3264,
+          "level": "L",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "31"
+          }
+        },
+        {
+          "index": 14,
+          "class": "kana",
+          "length": 3132,
+          "level": "M",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "34"
+          }
+        },
+        {
+          "index": 16,
+          "class": "mixed",
+          "length": 1052,
+          "level": "M",
+          "candidate": "25",
+          "reference": {
+            "qrencode": "25",
+            "zxing": "21"
+          }
+        },
+        {
+          "index": 23,
+          "class": "kana",
+          "length": 237,
+          "level": "Q",
+          "candidate": "13",
+          "reference": {
+            "qrencode": "13",
+            "zxing": "9"
+          }
+        },
+        {
+          "index": 25,
+          "class": "mixed",
+          "length": 192,
+          "level": "Q",
+          "candidate": "11",
+          "reference": {
+            "qrencode": "11",
+            "zxing": "9"
+          }
+        },
+        {
+          "index": 32,
+          "class": "kana",
+          "length": 15,
+          "level": "H",
+          "candidate": "3",
+          "reference": {
+            "qrencode": "3",
+            "zxing": "2"
+          }
+        },
+        {
+          "index": 34,
+          "class": "mixed",
+          "length": 573,
+          "level": "H",
+          "candidate": "26",
+          "reference": {
+            "qrencode": "25",
+            "zxing": "20"
+          }
+        },
+        {
+          "index": 41,
+          "class": "kana",
+          "length": 3639,
+          "level": "L",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "33"
+          }
+        },
+        {
+          "index": 50,
+          "class": "kana",
+          "length": 3903,
+          "level": "M",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "39"
+          }
+        },
+        {
+          "index": 52,
+          "class": "mixed",
+          "length": 37,
+          "level": "M",
+          "candidate": "3",
+          "reference": {
+            "qrencode": "3",
+            "zxing": "2"
+          }
+        },
+        {
+          "index": 59,
+          "class": "kana",
+          "length": 90,
+          "level": "Q",
+          "candidate": "8",
+          "reference": {
+            "qrencode": "8",
+            "zxing": "5"
+          }
+        },
+        {
+          "index": 61,
+          "class": "mixed",
+          "length": 288,
+          "level": "Q",
+          "candidate": "15",
+          "reference": {
+            "qrencode": "15",
+            "zxing": "12"
+          }
+        },
+        {
+          "index": 68,
+          "class": "kana",
+          "length": 468,
+          "level": "H",
+          "candidate": "24",
+          "reference": {
+            "qrencode": "24",
+            "zxing": "17"
+          }
+        },
+        {
+          "index": 77,
+          "class": "kana",
+          "length": 4218,
+          "level": "L",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "35"
+          }
+        },
+        {
+          "index": 79,
+          "class": "mixed",
+          "length": 1119,
+          "level": "L",
+          "candidate": "22",
+          "reference": {
+            "qrencode": "22",
+            "zxing": "19"
+          }
+        },
+        {
+          "index": 86,
+          "class": "kana",
+          "length": 66,
+          "level": "M",
+          "candidate": "5",
+          "reference": {
+            "qrencode": "5",
+            "zxing": "3"
+          }
+        },
+        {
+          "index": 95,
+          "class": "kana",
+          "length": 1332,
+          "level": "Q",
+          "candidate": "36",
+          "reference": {
+            "qrencode": "36",
+            "zxing": "26"
+          }
+        },
+        {
+          "index": 104,
+          "class": "kana",
+          "length": 1794,
+          "level": "H",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "35"
+          }
+        },
+        {
+          "index": 113,
+          "class": "kana",
+          "length": 3246,
+          "level": "L",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "31"
+          }
+        },
+        {
+          "index": 122,
+          "class": "kana",
+          "length": 54,
+          "level": "M",
+          "candidate": "4",
+          "reference": {
+            "qrencode": "4",
+            "zxing": "3"
+          }
+        },
+        {
+          "index": 142,
+          "class": "mixed",
+          "length": 554,
+          "level": "H",
+          "candidate": "23",
+          "reference": {
+            "qrencode": "23",
+            "zxing": "22"
+          }
+        },
+        {
+          "index": 149,
+          "class": "kana",
+          "length": 4479,
+          "level": "L",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "36"
+          }
+        },
+        {
+          "index": 158,
+          "class": "kana",
+          "length": 2667,
+          "level": "M",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "31"
+          }
+        },
+        {
+          "index": 160,
+          "class": "mixed",
+          "length": 85,
+          "level": "M",
+          "candidate": "5",
+          "reference": {
+            "qrencode": "5",
+            "zxing": "4"
+          }
+        },
+        {
+          "index": 176,
+          "class": "kana",
+          "length": 99,
+          "level": "H",
+          "candidate": "10",
+          "reference": {
+            "qrencode": "10",
+            "zxing": "6"
+          }
+        },
+        {
+          "index": 178,
+          "class": "mixed",
+          "length": 333,
+          "level": "H",
+          "candidate": "18",
+          "reference": {
+            "qrencode": "18",
+            "zxing": "16"
+          }
+        },
+        {
+          "index": 185,
+          "class": "kana",
+          "length": 18,
+          "level": "L",
+          "candidate": "2",
+          "reference": {
+            "qrencode": "2",
+            "zxing": "1"
+          }
+        },
+        {
+          "index": 187,
+          "class": "mixed",
+          "length": 655,
+          "level": "L",
+          "candidate": "17",
+          "reference": {
+            "qrencode": "17",
+            "zxing": "14"
+          }
+        },
+        {
+          "index": 203,
+          "class": "kana",
+          "length": 1959,
+          "level": "Q",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "32"
+          }
+        },
+        {
+          "index": 212,
+          "class": "kana",
+          "length": 1584,
+          "level": "H",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "33"
+          }
+        },
+        {
+          "index": 221,
+          "class": "kana",
+          "length": 2010,
+          "level": "L",
+          "candidate": "33",
+          "reference": {
+            "qrencode": "33",
+            "zxing": "23"
+          }
+        },
+        {
+          "index": 223,
+          "class": "mixed",
+          "length": 352,
+          "level": "L",
+          "candidate": "11",
+          "reference": {
+            "qrencode": "11",
+            "zxing": "9"
+          }
+        },
+        {
+          "index": 230,
+          "class": "kana",
+          "length": 498,
+          "level": "M",
+          "candidate": "17",
+          "reference": {
+            "qrencode": "17",
+            "zxing": "12"
+          }
+        },
+        {
+          "index": 239,
+          "class": "kana",
+          "length": 633,
+          "level": "Q",
+          "candidate": "24",
+          "reference": {
+            "qrencode": "24",
+            "zxing": "17"
+          }
+        },
+        {
+          "index": 241,
+          "class": "mixed",
+          "length": 357,
+          "level": "Q",
+          "candidate": "16",
+          "reference": {
+            "qrencode": "16",
+            "zxing": "15"
+          }
+        },
+        {
+          "index": 248,
+          "class": "kana",
+          "length": 1083,
+          "level": "H",
+          "candidate": "37",
+          "reference": {
+            "qrencode": "37",
+            "zxing": "26"
+          }
+        },
+        {
+          "index": 257,
+          "class": "kana",
+          "length": 246,
+          "level": "L",
+          "candidate": "10",
+          "reference": {
+            "qrencode": "10",
+            "zxing": "6"
+          }
+        },
+        {
+          "index": 266,
+          "class": "kana",
+          "length": 4254,
+          "level": "M",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "40"
+          }
+        },
+        {
+          "index": 268,
+          "class": "mixed",
+          "length": 622,
+          "level": "M",
+          "candidate": "18",
+          "reference": {
+            "qrencode": "18",
+            "zxing": "16"
+          }
+        },
+        {
+          "index": 275,
+          "class": "kana",
+          "length": 2196,
+          "level": "Q",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "34"
+          }
+        },
+        {
+          "index": 286,
+          "class": "mixed",
+          "length": 578,
+          "level": "H",
+          "candidate": "24",
+          "reference": {
+            "qrencode": "24",
+            "zxing": "20"
+          }
+        },
+        {
+          "index": 293,
+          "class": "kana",
+          "length": 402,
+          "level": "L",
+          "candidate": "13",
+          "reference": {
+            "qrencode": "13",
+            "zxing": "9"
+          }
+        },
+        {
+          "index": 295,
+          "class": "mixed",
+          "length": 739,
+          "level": "L",
+          "candidate": "18",
+          "reference": {
+            "qrencode": "18",
+            "zxing": "15"
+          }
+        },
+        {
+          "index": 302,
+          "class": "kana",
+          "length": 1308,
+          "level": "M",
+          "candidate": "30",
+          "reference": {
+            "qrencode": "30",
+            "zxing": "21"
+          }
+        },
+        {
+          "index": 311,
+          "class": "kana",
+          "length": 1380,
+          "level": "Q",
+          "candidate": "37",
+          "reference": {
+            "qrencode": "37",
+            "zxing": "26"
+          }
+        },
+        {
+          "index": 313,
+          "class": "mixed",
+          "length": 1590,
+          "level": "Q",
+          "candidate": "38",
+          "reference": {
+            "qrencode": "38",
+            "zxing": "31"
+          }
+        },
+        {
+          "index": 320,
+          "class": "kana",
+          "length": 27,
+          "level": "H",
+          "candidate": "4",
+          "reference": {
+            "qrencode": "4",
+            "zxing": "3"
+          }
+        },
+        {
+          "index": 322,
+          "class": "mixed",
+          "length": 133,
+          "level": "H",
+          "candidate": "11",
+          "reference": {
+            "qrencode": "11",
+            "zxing": "9"
+          }
+        },
+        {
+          "index": 329,
+          "class": "kana",
+          "length": 636,
+          "level": "L",
+          "candidate": "17",
+          "reference": {
+            "qrencode": "17",
+            "zxing": "12"
+          }
+        },
+        {
+          "index": 338,
+          "class": "kana",
+          "length": 3180,
+          "level": "M",
+          "candidate": "too large",
+          "reference": {
+            "zxing": "34"
+          }
+        }
+      ],
+      "sameBytes": {
+        "compared": 96444,
+        "smaller": 21,
+        "equal": 95774,
+        "larger": 649
+      }
+    }
+  ]
+}
