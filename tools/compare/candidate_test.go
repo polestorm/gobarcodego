@@ -108,7 +108,7 @@ func TestQRInfoCopies(t *testing.T) {
 					if err := os.WriteFile(path, png, 0o600); err != nil {
 						t.Fatal(err)
 					}
-					for name, got := range map[string]reading{"zxing": zxingRead([]string{path})[path], "zbar": zbarRead(gen.QR, path)} {
+					for name, got := range map[string]reading{"zxing": zxingRead([]string{path}, "")[path], "zbar": zbarRead(gen.QR, path)} {
 						if !got.Found || string(got.Bytes) != string(data) {
 							t.Errorf("version %d level %d mask %d, copy %d wiped: %s read %q (%s)", version, level, mask-1, wipe, name, got.Bytes, got.Err)
 						}

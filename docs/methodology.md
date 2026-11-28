@@ -76,8 +76,18 @@ addition:
 - UPC-A is reported by both decoders as EAN-13 with a leading zero and is compared in that form;
 - zbar is restricted to the expected symbology (`-Sdisable -S<name>.enable`); with all symbologies enabled it
   sometimes finds a spurious linear code inside a dense QR symbol;
-- dmtxread is retried with `-q 10` and then `-S 2` when the first attempt finds nothing: at 4 pixels per
-  module its default search misses a few rectangular symbols, including ones written by its own encoder.
+- a read that does not match is repeated with another search setting of the same decoder on the same image,
+  and the report counts the symbols that matched only on a repeated attempt (`retried`):
+  - dmtxread is repeated with `-q 10` and then `-S 2`: at 4 pixels per module its default search misses a few
+    rectangular symbols, including ones written by its own encoder, and once in 100 000 samples took a part
+    of a 16 × 48 symbol for a small symbol and returned 4 unrelated bytes (sample 95865, seed 1; the same
+    image is read correctly at 3, 5, 6 and 8 pixels per module);
+  - ZXingReader is repeated with `-formats` set to the expected symbology: with all symbologies enabled it
+    reported a spurious EAN-13 inside one Code 128 symbol of 31 digits out of 100 000 (sample 65500, seed 1),
+    and does the same on the symbol its own encoder writes for that data.
+
+  `go run . png -symbology S -index N -out file.png` writes the image of one sample, to repeat such a case
+  by hand.
 
 An encoder's refusal because the data does not fit any symbol is counted separately (`tooLarge`) and is not a
 failure. Any other encoder error, and any symbol not read identically by both decoders, is a failure; the

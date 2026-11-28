@@ -6,6 +6,7 @@
 //
 //	go run . tools                                    # programy odniesienia i ich wersje
 //	go run . gen  -symbology qr -n 5                  # próbki generatora jako JSON
+//	go run . png  -symbology qr -index 7 -out s.png   # obraz jednej próbki, do powtórzenia rozbieżności
 //	go run . read -n 100000                           # K1: wszystkie symboliki, kandydat gobarcodego
 //	go run . size -n 100000 -symbology qr,datamatrix  # K2
 //	go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzia na koderze odniesienia
@@ -57,7 +58,7 @@ func main() {
 	scale := fs.Int("scale", 4, "pixels per module in PNG")
 	cand := fs.String("candidate", candidateName, "encoder under test: gobarcodego, or a reference encoder to check the tool itself")
 	out := fs.String("out", "", "write the full JSON report to this file")
-	index := fs.Int("index", -1, "gen: print only the sample with this index")
+	index := fs.Int("index", -1, "gen, png: only the sample with this index")
 	fs.StringVar(&gopdfgoPath, "gopdfgo", gopdfgoPath, "path to the gopdfgo program, for -candidate gobarcodego-pdf (default: $GOPDFGO)")
 	fs.StringVar(&gopdfgoFonts, "gopdfgo-fonts", gopdfgoFonts, "font directory for gopdfgo (default: $GOPDFGO_FONTS)")
 	fs.Parse(os.Args[2:])
@@ -90,6 +91,17 @@ func main() {
 				enc.Encode(s)
 			}
 		}
+	case "png":
+		if *out == "" || *index < 0 || len(syms) != 1 {
+			fatal(fmt.Errorf("png needs one -symbology, -index and -out with a file name"))
+		}
+		enc := encoderByName(*cand)
+		if enc == nil {
+			fatal(fmt.Errorf("unknown encoder %q", *cand))
+		}
+		if err := enc.encode(gen.One(syms[0], *seed, *index), *out, *scale); err != nil {
+			fatal(err)
+		}
 	case "sheet":
 		if *out == "" {
 			fatal(fmt.Errorf("sheet needs -out with a directory"))
@@ -103,7 +115,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: compare tools | gen | read | size | sheet [flags]; see the package comment")
+	fmt.Fprintln(os.Stderr, "usage: compare tools | gen | png | read | size | sheet [flags]; see the package comment")
 	os.Exit(2)
 }
 
@@ -183,6 +195,10 @@ func measure(cmd string, syms []gen.Symbology, candName string, seed uint64, n, 
 			fmt.Printf("%-10s encoded %d of %d (unsupported %d, too large %d, errors %d); read identically: %s %d, %s %d, both %d; %d size(s); %s\n",
 				sym, r.Encoded, r.Samples, r.Unsupported, r.TooLarge, r.EncodeErrors,
 				r.Decoders[0], r.ReadBy[r.Decoders[0]], r.Decoders[1], r.ReadBy[r.Decoders[1]], r.ReadByBoth, len(r.Sizes), time.Since(start).Round(time.Second))
+			if len(r.Retried) > 0 {
+				fmt.Printf("    read only on a repeated attempt with other decoder settings: %s %d, %s %d\n",
+					r.Decoders[0], r.Retried[r.Decoders[0]], r.Decoders[1], r.Retried[r.Decoders[1]])
+			}
 			for _, f := range r.Failures[:min(5, len(r.Failures))] {
 				fmt.Printf("    #%d %s len %d %s: %s\n", f.Index, f.Class, f.Length, f.Level, f.Detail)
 			}

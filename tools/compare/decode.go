@@ -91,13 +91,18 @@ func parseZXing(out []byte) map[string]reading {
 	return res
 }
 
-// zxingRead czyta wiele obrazów jednym uruchomieniem ZXingReader.
-func zxingRead(paths []string) map[string]reading {
+// zxingRead czyta wiele obrazów jednym uruchomieniem ZXingReader. Niepusty format ogranicza szukanie do jednej
+// symboliki (opcja -formats); pusty szuka wszystkich.
+func zxingRead(paths []string, format string) map[string]reading {
 	res := map[string]reading{}
+	args := []string{"-json"}
+	if format != "" {
+		args = append(args, "-formats", format)
+	}
 	const chunk = 100
 	for start := 0; start < len(paths); start += chunk {
 		end := min(start+chunk, len(paths))
-		out, stderr, err := run(decodeTimeout*time.Duration(end-start), nil, "ZXingReader", append([]string{"-json"}, paths[start:end]...)...)
+		out, stderr, err := run(decodeTimeout*time.Duration(end-start), nil, "ZXingReader", append(args[:len(args):len(args)], paths[start:end]...)...)
 		got := parseZXing(out)
 		for _, p := range paths[start:end] {
 			r, ok := got[p]
@@ -148,23 +153,32 @@ func zbarText(sym gen.Symbology, path string) []byte {
 // dmtxRead czyta jeden obraz Data Matrix. W trybie GS1 dmtxread wypisuje znak GS w miejscu każdego FNC1 (także
 // początkowego); bez tego trybu FNC1 znika z wyniku.
 //
-// Lokalizator dmtxread 0.7.5 z domyślnymi ustawieniami gubi w skali 4 część symboli prostokątnych (pomiar
-// z 2026-11-27 na symbolach z własnego kodera libdmtx: 3 z 2000, wszystkie 8×32; potem 1 z 6000, 16×36). Te same
-// obrazy czyta z innym ustawieniem szukania: węższą tolerancją kąta narożników (-q 10) albo pomniejszeniem obrazu
-// (-S 2). Dlatego nieudany odczyt powtarzamy z tymi opcjami: obraz i dekoder są te same, zmienia się tylko sposób
-// szukania symbolu. Czy to wystarcza dla K1, rozstrzyga pytanie 6 w docs/adr/open-questions.md.
-func dmtxRead(path string, s gen.Sample) reading {
+// Lokalizator dmtxread 0.7.5 z domyślnymi ustawieniami myli się w skali 4 na części symboli prostokątnych: nie
+// znajduje symbolu (pomiar z 2026-11-27 na symbolach z własnego kodera libdmtx: 3 z 2000, wszystkie 8×32; potem
+// 1 z 6000, 16×36) albo bierze fragment symbolu za mały symbol i zwraca kilka przypadkowych bajtów (pomiar
+// z 2026-11-28: 1 ze 100 000, 16×48). Te same obrazy czyta z innym ustawieniem szukania: węższą tolerancją kąta
+// narożników (-q 10) albo pomniejszeniem obrazu (-S 2). Dlatego odczyt, którego accept nie przyjmuje, powtarzamy
+// z tymi opcjami: obraz i dekoder są te same, zmienia się tylko sposób szukania symbolu. retried mówi, że
+// przyjęty odczyt pochodzi z powtórki. Czy to wystarcza dla K1, rozstrzyga pytanie 6 w
+// docs/adr/open-questions.md.
+func dmtxRead(path string, s gen.Sample, accept func(reading) bool) (r reading, retried bool) {
 	args := []string{"-N1", "-m", strconv.Itoa(int(decodeTimeout.Milliseconds()) / 2)}
 	if s.GS1 {
 		args = append(args, "-G", strconv.Itoa(gen.GS))
 	}
-	var stderr []byte
-	for _, extra := range [][]string{nil, {"-q", "10"}, {"-S", "2"}} {
-		out, e, err := run(decodeTimeout, nil, "dmtxread", append(append(args[:len(args):len(args)], extra...), path)...)
-		if err == nil && len(out) > 0 {
-			return reading{Found: true, Bytes: out}
+	var first reading
+	for n, extra := range [][]string{nil, {"-q", "10"}, {"-S", "2"}} {
+		out, stderr, err := run(decodeTimeout, nil, "dmtxread", append(append(args[:len(args):len(args)], extra...), path)...)
+		r := reading{Found: true, Bytes: out}
+		if err != nil || len(out) == 0 {
+			r = reading{Err: "no symbol found: " + firstLine(stderr)}
 		}
-		stderr = e
+		if accept(r) {
+			return r, n > 0
+		}
+		if n == 0 {
+			first = r
+		}
 	}
-	return reading{Err: "no symbol found: " + firstLine(stderr)}
+	return first, false // rozbieżność opisuje odczyt z ustawieniami domyślnymi
 }

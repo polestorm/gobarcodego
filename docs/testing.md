@@ -23,6 +23,7 @@ instaluje je `brew install zxing-cpp zbar dmtx-utils qrencode`.
 cd tools/compare
 go run . tools                                    # programy odniesienia i ich wersje
 go run . gen  -symbology qr -n 5                  # próbki generatora (JSON); -index N odtwarza jedną
+go run . png  -symbology qr -index 7 -out s.png   # obraz jednej próbki, do powtórzenia rozbieżności
 go run . read -n 100000 -out read.json            # K1
 go run . size -n 100000 -out size.json            # K2 (QR i Data Matrix)
 go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzia na koderze odniesienia
@@ -35,6 +36,9 @@ go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzi
   (Data Matrix). Zgodność to równość bajtów; dla danych tekstowych wystarcza równość treści po zamianie na UTF-8
   przez dekoder (liczona osobno jako `readByText`). Dla GS1 zxing-cpp musi zgłosić identyfikator symboliki GS1
   (`]Q3`, `]d2`, `]C1`), a libdmtx FNC1 na początku. Odmowa „za dużo danych” jest liczona osobno i nie jest błędem.
+  Odczyt niezgodny albo pusty narzędzie powtarza na tym samym obrazie z innym ustawieniem szukania symbolu
+  (libdmtx: `-q 10`, potem `-S 2`; zxing-cpp: tylko oczekiwana symbolika) i liczy takie próbki osobno (`retried`);
+  czy to odczyt w rozumieniu K1, rozstrzyga pytanie 6.
 - **Sprawność (K2):** wersję QR i rozmiar Data Matrix każdego kodera odczytuje z jego obrazu zxing-cpp, tak samo dla
   kandydata i dla odniesień; porównanie z najmniejszym symbolem spośród koderów odniesienia.
 - **Raport** (`-out`): ziarno, commit, wersje programów, liczniki, pokrycie klas, wersji i poziomów, pierwsze 50

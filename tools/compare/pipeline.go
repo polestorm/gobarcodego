@@ -38,6 +38,9 @@ type readReport struct {
 	ReadBy       map[string]int `json:"readBy"`     // dekoder → liczba odczytów identycznych
 	ReadByText   map[string]int `json:"readByText"` // z tego: zgodnych treścią, nie bajtami
 	ReadByBoth   int            `json:"readByBoth"`
+	// Retried: dekoder → liczba odczytów identycznych dopiero po powtórce z innym ustawieniem szukania symbolu
+	// (zxing: tylko oczekiwana symbolika; dmtx: opcje lokalizatora). Wliczone w ReadBy.
+	Retried      map[string]int `json:"retried"`
 	Classes      map[string]int `json:"classes"` // klasa danych → zakodowane
 	Sizes        map[string]int `json:"sizes"`   // wersja albo rozmiar według zxing-cpp → zakodowane
 	Levels       map[string]int `json:"levels,omitempty"`
@@ -93,7 +96,7 @@ func encodeBatch(enc *encoder, samples []gen.Sample, dir string, scale int) (pat
 func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir string, progress func(done int)) readReport {
 	rep := readReport{
 		Symbology: sym, Decoders: decodersFor(sym), Samples: n,
-		ReadBy: map[string]int{}, ReadByText: map[string]int{}, Classes: map[string]int{}, Sizes: map[string]int{}, Levels: map[string]int{},
+		ReadBy: map[string]int{}, ReadByText: map[string]int{}, Retried: map[string]int{}, Classes: map[string]int{}, Sizes: map[string]int{}, Levels: map[string]int{},
 	}
 	second := rep.Decoders[1]
 	for start := 0; start < n; start += batchSize {
@@ -120,15 +123,38 @@ func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir
 				rep.fail(s, "encode: "+errs[i].Error())
 			}
 		}
-		first := zxingRead(okPaths)
+		first := zxingRead(okPaths, "")
+		// ZXingReader szuka domyślnie wszystkich symbolik i w długim symbolu Code 128 z samych cyfr znajduje
+		// czasem fałszywy EAN-13 (pomiar 2026-11-28: 1 ze 100 000; tak samo w symbolu z własnego kodera
+		// zxing-cpp). Odczyt niezgodny powtarzamy z szukaniem ograniczonym do oczekiwanej symboliki.
+		var again []string
+		for i, p := range okPaths {
+			if how, _ := match(okSamples[i], "zxing", first[p]); how == "" {
+				again = append(again, p)
+			}
+		}
+		zxingRetried := map[string]bool{}
+		if len(again) > 0 {
+			for p, r := range zxingRead(again, zxingFormatName[sym]) {
+				if !r.Found {
+					continue
+				}
+				first[p] = r // zgodność oceni match niżej
+				zxingRetried[p] = true
+			}
+		}
 		others := make([]reading, len(okPaths))
+		otherRetried := make([]bool, len(okPaths))
 		how := make([][2]string, len(okPaths))
 		diff := make([][2]string, len(okPaths))
 		parallel(len(okPaths), func(i int) {
 			s, p := okSamples[i], okPaths[i]
 			how[i][0], diff[i][0] = match(s, "zxing", first[p])
 			if second == "dmtx" {
-				others[i] = dmtxRead(p, s)
+				others[i], otherRetried[i] = dmtxRead(p, s, func(r reading) bool {
+					how, _ := match(s, second, r)
+					return how != ""
+				})
 			} else {
 				others[i] = zbarRead(sym, p)
 			}
@@ -162,6 +188,12 @@ func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir
 			}
 			if both {
 				rep.ReadByBoth++
+			}
+			if how[i][0] != "" && zxingRetried[okPaths[i]] {
+				rep.Retried["zxing"]++
+			}
+			if how[i][1] != "" && otherRetried[i] {
+				rep.Retried[second]++
 			}
 			os.Remove(okPaths[i])
 		}
@@ -257,7 +289,7 @@ func measureSize(cand *encoder, sym gen.Symbology, seed uint64, n, scale int, di
 					okPaths = append(okPaths, p)
 				}
 			}
-			read := zxingRead(okPaths)
+			read := zxingRead(okPaths, "")
 			versions, same, errs = make([]string, len(samples)), make([]bool, len(samples)), make([]error, len(samples))
 			for i := range errs {
 				errs[i] = errors.New("unsupported")

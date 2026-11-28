@@ -32,6 +32,15 @@
    odczyt z tymi dwiema opcjami; po tej zmianie 10 000 z 10 000. Rekomendacja: uznać to za odczyt w rozumieniu K1
    (ten sam obraz, ten sam dekoder, inne ustawienie lokalizatora) i dopisać to do K1 w ADR 0001. Alternatywa:
    podnieść skalę PNG dla Data Matrix do 8.
+   Uzupełnienie 2026-11-28 (pełny pomiar, 100 000 próbek na symbolikę): doszły dwa przypadki tego samego rodzaju,
+   w których dekoder nie milczy, tylko zwraca coś innego. (a) libdmtx w skali 4 wziął fragment naszego symbolu
+   16×48 za mały symbol i zwrócił 4 przypadkowe bajty (próbka 95865); w skalach 3, 5, 6 i 8 oraz z `-q 10` albo
+   `-S 2` czyta poprawnie. (b) zxing-cpp z szukaniem wszystkich symbolik znalazł w symbolu Code 128 z 31 cyfr
+   fałszywy EAN-13 (próbka 65500); to samo robi z symbolem własnego kodera, a z `-formats "Code 128"` czyta
+   poprawnie. `tools/compare` powtarza teraz także odczyt niezgodny (nie tylko pusty) z innym ustawieniem
+   szukania i podaje w raporcie liczbę takich powtórek (`retried`). Rekomendacja bez zmian, rozszerzona na zxing-cpp:
+   uznać odczyt po powtórce za odczyt w rozumieniu K1, z liczbą powtórek podaną obok wyniku. Bez tej zgody wynik
+   K1 to 99 997 z 99 998 (Data Matrix) i 99 999 ze 100 000 (Code 128), pozostałe symboliki 100%.
 7. **Kanji z tekstu UTF-8 a K2.** zxing-cpp zamienia tekst japoński z UTF-8 na Shift JIS i zapisuje go w trybie
    kanji (13 bitów na znak zamiast 24), więc jego symbol jest mniejszy, ale niesie inne bajty niż podane. Nasz koder
    nie zmienia bajtów (ADR 0002), dlatego w klasach `kana` i `mixed` generatora jest większy, a K2 liczone wprost
