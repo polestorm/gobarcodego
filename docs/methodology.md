@@ -146,9 +146,14 @@ go run . read -candidate gobarcodego-pdf -gopdfgo <path to gopdfgo> -gopdfgo-fon
 ```
 
 Each symbol is written as SVG with a module of 0.5 mm (QR, Data Matrix, ITF-14) or 0.33 mm (the other linear
-symbologies) and placed alone on an HTML page with a 5 mm margin. gopdfgo converts the page to PDF,
+symbologies and PDF417) and placed alone on an HTML page with a 5 mm margin. gopdfgo converts the page to PDF,
 `pdftoppm -r 300 -png` rasterises it, and the image goes through the same decoders and the same rules as
 above. gopdfgo requires a font directory even for a page without text; the fonts do not affect the symbol.
+
+At 300 dpi a module of 0.33 mm is 3.9 pixels. For PDF417 the module's own decoder therefore samples the centre
+of each module for every possible number of columns (the width of a symbol is 17 × columns + 69 modules) and
+keeps the reading that is a valid symbol: start and stop patterns, clusters, row indicators and a zero
+Reed–Solomon syndrome.
 
 ## Other checks that use the reference programs
 
