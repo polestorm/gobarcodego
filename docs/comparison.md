@@ -1,6 +1,6 @@
 # Comparison with other Go barcode libraries
 
-Written by `go run . rivals` in `tools/compare` on 2026-11-29 at commit `c84745e` (darwin/arm64, 10 CPU, go1.26.6); do not edit by hand. Method, corpus
+Written by `go run . rivals` in `tools/compare` on 2026-11-29 at commit `5d97e60` (darwin/arm64, 10 CPU, go1.26.6); do not edit by hand. Method, corpus
 and settings: [methodology.md](methodology.md). Raw result: [measurements/rivals.json](measurements/rivals.json).
 🥇 marks the best value in a row.
 
@@ -8,7 +8,7 @@ and settings: [methodology.md](methodology.md). Raw result: [measurements/rivals
 
 |  | gobarcodego | boombuler/barcode | makiuchi-d/gozxing | skip2/go-qrcode | yeqown/go-qrcode | rsc.io/qr |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Version measured | `c84745e` | `v1.1.1` | `v0.1.1` | `v0.0.0-20200617195104-da1b6568686e` | `v2.3.0` | `v0.2.0` |
+| Version measured | `5d97e60` | `v1.1.1` | `v0.1.1` | `v0.0.0-20200617195104-da1b6568686e` | `v2.3.0` | `v0.2.0` |
 
 ## Symbols read back
 
@@ -75,21 +75,33 @@ gobarcodego's (QR: version; Data Matrix: number of modules), for the same data a
 | Data Matrix | boombuler/barcode | 962 | 543 (56.4%) | 0 (0.0%) |
 | Data Matrix | makiuchi-d/gozxing | 1038 | 3 (0.3%) | 0 (0.0%) |
 
+## QR mask patterns
+
+The mask pattern read from the QR symbols of each library for the same inputs (the first 400 samples of the common
+scope, up to 300 bytes). A QR encoder is expected to try the eight patterns and keep the one with the lowest
+penalty score, so that the symbol has no large blank areas or shapes a reader takes for a finder pattern; a
+library that always uses one pattern skips that step.
+
+|  | gobarcodego | boombuler/barcode | makiuchi-d/gozxing | skip2/go-qrcode | yeqown/go-qrcode | rsc.io/qr |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Mask patterns used | 8 different | 8 different | 8 different | 8 different | 8 different | always pattern 0 |
+
 ## Time to encode one symbol
 
 Median of 7 runs, encoding only (no image). Memory is what one call allocates.
 
 |  | gobarcodego | boombuler/barcode | makiuchi-d/gozxing | skip2/go-qrcode | yeqown/go-qrcode | rsc.io/qr |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| QR Code, 63 characters: time | 91.0 µs | 1029.5 µs | 149.4 µs | 260.3 µs | 187.6 µs | 10.8 µs 🥇 |
-| memory, allocations | 4.8 kB in 27 🥇 | 127.4 kB in 743 | 142.8 kB in 1013 | 236.4 kB in 5804 | 106.6 kB in 2196 | 28.4 kB in 71 |
-| Data Matrix, 39 characters: time | 4.5 µs | 9.8 µs | 4.1 µs 🥇 | – | – | – |
+| QR Code, 63 characters: time | 11.4 µs | 1030.1 µs | 145.9 µs | 254.7 µs | 180.6 µs | 10.2 µs 🥇 |
+| memory, allocations | 3.0 kB in 18 🥇 | 127.3 kB in 743 | 142.7 kB in 1013 | 236.4 kB in 5804 | 106.5 kB in 2195 | 28.3 kB in 71 |
+| QR Code with the mask fixed by the caller (`qr.Options.Mask`), no mask selection: time | 7.7 µs |  |  |  |  |  |
+| Data Matrix, 39 characters: time | 4.3 µs | 8.7 µs | 4.1 µs 🥇 | – | – | – |
 | memory, allocations | 9.4 kB in 17 | 33.7 kB in 257 | 2.6 kB in 44 🥇 | – | – | – |
-| PDF417, 71 characters: time | 27.5 µs | 8.3 µs 🥇 | – | – | – | – |
-| memory, allocations | 49.9 kB in 25 | 9.2 kB in 86 🥇 | – | – | – | – |
-| Code 128, 13 characters: time | 1.5 µs | 0.9 µs | 0.8 µs 🥇 | – | – | – |
+| PDF417, 71 characters: time | 25.8 µs | 8.5 µs 🥇 | – | – | – | – |
+| memory, allocations | 9.7 kB in 23 | 9.2 kB in 86 🥇 | – | – | – | – |
+| Code 128, 13 characters: time | 1.3 µs | 0.9 µs | 0.8 µs 🥇 | – | – | – |
 | memory, allocations | 12.4 kB in 11 | 1.3 kB in 7 🥇 | 1.3 kB in 12 | – | – | – |
-| EAN-13, 13 characters: time | 0.8 µs | 0.4 µs | 0.4 µs 🥇 | – | – | – |
+| EAN-13, 13 characters: time | 0.6 µs | 0.3 µs 🥇 | 0.3 µs | – | – | – |
 | memory, allocations | 7.2 kB in 9 | 0.7 kB in 5 | 0.5 kB in 8 🥇 | – | – | – |
 
 ## Size and dependencies
@@ -99,5 +111,5 @@ A program that encodes one QR Code with the library, minus the same program with
 
 |  | gobarcodego | boombuler/barcode | makiuchi-d/gozxing | skip2/go-qrcode | yeqown/go-qrcode | rsc.io/qr |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Added to a program (QR only) | 50 kB 🥇 | 102 kB | 1027 kB | 255 kB | 404 kB | 67 kB |
+| Added to a program (QR only) | 67 kB 🥇 | 102 kB | 1027 kB | 255 kB | 404 kB | 67 kB |
 | Other modules required | 0 🥇 | 0 🥇 | 2 | 0 🥇 | 2 | 0 🥇 |

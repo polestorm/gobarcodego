@@ -88,6 +88,21 @@ var speedCases = []gen.Sample{
 	{Symbology: gen.EAN13, Class: "digits", Data: []byte("5901234123457")},
 }
 
+// rivalsDocFrom pisze tabele z zapisanego raportu, bez ponownego pomiaru.
+func rivalsDocFrom(reportPath, docPath string) {
+	b, err := os.ReadFile(reportPath)
+	if err != nil {
+		fatal(err)
+	}
+	var rep rivalsReport
+	if err := json.Unmarshal(b, &rep); err != nil {
+		fatal(err)
+	}
+	if err := os.WriteFile(docPath, []byte(rivalsDoc(&rep)), 0o644); err != nil {
+		fatal(err)
+	}
+}
+
 func runRivals(seed uint64, n, scale int, outPath, docPath string) {
 	progs, err := versions()
 	if err != nil {
@@ -433,7 +448,9 @@ func rivalsDoc(rep *rivalsReport) string {
 		var keys []string
 		total := 0
 		for k, v := range m {
-			keys = append(keys, k)
+			if k != "unread" {
+				keys = append(keys, k)
+			}
 			total += v
 		}
 		sort.Strings(keys)

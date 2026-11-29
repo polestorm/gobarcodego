@@ -59,6 +59,7 @@ func main() {
 	scale := fs.Int("scale", 4, "pixels per module in PNG")
 	cand := fs.String("candidate", candidateName, "encoder under test: gobarcodego, or a reference encoder to check the tool itself")
 	out := fs.String("out", "", "write the full JSON report to this file")
+	from := fs.String("from", "", "rivals: write the tables from this saved report instead of measuring")
 	doc := fs.String("doc", "", "rivals: write the comparison tables (Markdown) to this file")
 	index := fs.Int("index", -1, "gen, png: only the sample with this index")
 	fs.StringVar(&gopdfgoPath, "gopdfgo", gopdfgoPath, "path to the gopdfgo program, for -candidate gobarcodego-pdf (default: $GOPDFGO)")
@@ -116,6 +117,10 @@ func main() {
 			fatal(err)
 		}
 	case "rivals":
+		if *from != "" {
+			rivalsDocFrom(*from, *doc)
+			break
+		}
 		runRivals(*seed, *n, *scale, *out, *doc)
 	case "sheet":
 		if *out == "" {
