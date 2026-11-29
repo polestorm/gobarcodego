@@ -17,6 +17,7 @@ import (
 	bbitf "github.com/boombuler/barcode/twooffive"
 	"github.com/makiuchi-d/gozxing"
 	gzdm "github.com/makiuchi-d/gozxing/datamatrix"
+	gzdmenc "github.com/makiuchi-d/gozxing/datamatrix/encoder"
 	gzoned "github.com/makiuchi-d/gozxing/oned"
 	gzqr "github.com/makiuchi-d/gozxing/qrcode"
 	gzqrdec "github.com/makiuchi-d/gozxing/qrcode/decoder"
@@ -236,7 +237,8 @@ func boombulerGrid(s gen.Sample) (image.Image, error) {
 	return nil, errUnsupported
 }
 
-// Ustawienia gozxing: poziom korekcji z próbki, zestaw znaków UTF-8 (domyślny to ISO-8859-1), margines 0.
+// Ustawienia gozxing: poziom korekcji z próbki, zestaw znaków UTF-8 (domyślny to ISO-8859-1), margines 0,
+// Data Matrix kwadratowy.
 func gozxingGrid(s gen.Sample) (image.Image, error) {
 	text := string(s.Data)
 	hints := map[gozxing.EncodeHintType]interface{}{gozxing.EncodeHintType_MARGIN: 0}
@@ -251,6 +253,8 @@ func gozxingGrid(s gen.Sample) (image.Image, error) {
 		hints[gozxing.EncodeHintType_CHARACTER_SET] = "UTF-8"
 	case gen.DataMatrix:
 		w, format = gzdm.NewDataMatrixWriter(), gozxing.BarcodeFormat_DATA_MATRIX
+		// Próbki wspólnego zakresu proszą o symbol kwadratowy; bez tej wskazówki gozxing wybiera też prostokąty.
+		hints[gozxing.EncodeHintType_DATA_MATRIX_SHAPE] = gzdmenc.SymbolShapeHint_FORCE_SQUARE
 	case gen.Code128:
 		w, format = gzoned.NewCode128Writer(), gozxing.BarcodeFormat_CODE_128
 	case gen.EAN13:

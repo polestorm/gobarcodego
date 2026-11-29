@@ -119,7 +119,7 @@ func runRivals(seed uint64, n, scale int, outPath, docPath string) {
 		}
 	}
 	rep.Speed = measureSpeed()
-	rep.Build, err = measureBuild(dir)
+	rep.Build, err = measureBuild(dir, rep.Commit)
 	if err != nil {
 		fatal(err)
 	}
@@ -217,7 +217,7 @@ var sizePrograms = []struct{ library, dir, module string }{
 
 // measureBuild buduje program kodujący QR każdą biblioteką (-trimpath -ldflags "-s -w") i odejmuje rozmiar
 // programu bez biblioteki; moduły zależne czyta z go list -deps.
-func measureBuild(dir string) ([]rivalBuild, error) {
+func measureBuild(dir, commit string) ([]rivalBuild, error) {
 	build := func(name string) (int64, error) {
 		out := filepath.Join(dir, "size-"+name)
 		cmd := exec.Command("go", "build", "-trimpath", "-ldflags=-s -w", "-o", out, "./sizeprog/"+name)
@@ -246,7 +246,7 @@ func measureBuild(dir string) ([]rivalBuild, error) {
 			b.Version = strings.TrimSpace(string(v))
 		}
 		if p.library == ours {
-			b.Version = commit()
+			b.Version = commit
 		}
 		deps, err := exec.Command("go", "list", "-deps", "-f", "{{with .Module}}{{.Path}}{{end}}", "./sizeprog/"+p.dir).Output()
 		if err != nil {
