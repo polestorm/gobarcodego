@@ -8,11 +8,15 @@ import (
 	"path/filepath"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/polestorm/gobarcodego/barcode"
 	"github.com/polestorm/gobarcodego/internal/gen"
+	"github.com/polestorm/gobarcodego/internal/verify"
+	"github.com/polestorm/gobarcodego/qr"
 )
 
 // Polecenie rivals: porównanie z innymi bibliotekami Go (docs/methodology.md, „Comparison with other Go
@@ -64,8 +68,10 @@ type rivalsReport struct {
 	Scale    int               `json:"scale"`
 	Scope    map[string]int    `json:"scope"` // symbolika → próbki we wspólnym zakresie
 	Read     []rivalRead       `json:"read"`
-	Speed    []rivalSpeed      `json:"speed"`
-	Build    []rivalBuild      `json:"build"`
+	// QRMasks: biblioteka → maska → liczba symboli QR z tą maską (odczytana z symbolu własnym dekoderem).
+	QRMasks map[string]map[string]int `json:"qrMasks"`
+	Speed   []rivalSpeed              `json:"speed"`
+	Build   []rivalBuild              `json:"build"`
 }
 
 const ours = "gobarcodego"
@@ -118,6 +124,7 @@ func runRivals(seed uint64, n, scale int, outPath, docPath string) {
 			rep.Read = append(rep.Read, toRivalRead(r.name, got, &base))
 		}
 	}
+	rep.QRMasks = measureMasks(seed)
 	rep.Speed = measureSpeed()
 	rep.Build, err = measureBuild(dir, rep.Commit)
 	if err != nil {
@@ -166,6 +173,40 @@ func toRivalRead(name string, r readReport, base *readReport) rivalRead {
 	return out
 }
 
+// measureMasks odczytuje maskę z symboli QR każdej biblioteki dla pierwszych 400 próbek korpusu (ze wspólnego
+// zakresu, do 300 bajtów): biblioteka, która zawsze daje tę samą maskę, nie wybiera jej według oceny karnej.
+func measureMasks(seed uint64) map[string]map[string]int {
+	out := map[string]map[string]int{}
+	count := func(name string, encode func(gen.Sample) (*barcode.Symbol, error)) {
+		out[name] = map[string]int{}
+		for i := 0; i < 400; i++ {
+			s := gen.One(gen.QR, seed, i)
+			if !rivalCommon(s) || len(s.Data) > 300 {
+				continue
+			}
+			sym, err := encode(s)
+			if err != nil {
+				continue
+			}
+			sym.QuietLeft, sym.QuietRight, sym.QuietTop, sym.QuietBottom = 4, 4, 4, 4
+			if got, err := verify.QR(sym); err == nil {
+				out[name][strconv.Itoa(got.Mask)]++
+			} else {
+				out[name]["unread"]++
+			}
+		}
+	}
+	count(ours, candidateSymbol)
+	for i := range rivals {
+		r := &rivals[i]
+		count(r.name, func(s gen.Sample) (*barcode.Symbol, error) { return rivalSymbol(r, s) })
+	}
+	return out
+}
+
+// fixedMaskCase to przypadek pomiaru czasu QR ze stałą maską (qr.Options.Mask), tylko dla gobarcodego.
+const fixedMaskCase = "qr-fixed-mask"
+
 // measureSpeed mierzy czas zakodowania jednego symbolu: 7 przebiegów testing.Benchmark, mediana.
 func measureSpeed() []rivalSpeed {
 	testing.Init()
@@ -195,6 +236,14 @@ func measureSpeed() []rivalSpeed {
 	for _, c := range speedCases {
 		c := c
 		bench(ours, c, func() error { _, err := candidateSymbol(c); return err })
+		if c.Symbology == gen.QR {
+			fixed := c
+			fixed.Symbology = fixedMaskCase
+			bench(ours, fixed, func() error {
+				_, err := qr.Encode(c.Data, qr.Options{Level: qrLevel[c.Level], Mask: qr.Mask0})
+				return err
+			})
+		}
 		for i := range rivals {
 			r := &rivals[i]
 			if r.encodes(c.Symbology) {
@@ -372,6 +421,30 @@ func rivalsDoc(rep *rivalsReport) string {
 		}
 	}
 
+	fmt.Fprintf(&b, "\n## QR mask patterns\n\n")
+	fmt.Fprintf(&b, "The mask pattern read from the QR symbols of each library for the same inputs (the first 400 samples of the common\n")
+	fmt.Fprintf(&b, "scope, up to 300 bytes). A QR encoder is expected to try the eight patterns and keep the one with the lowest\n")
+	fmt.Fprintf(&b, "penalty score, so that the symbol has no large blank areas or shapes a reader takes for a finder pattern; a\n")
+	fmt.Fprintf(&b, "library that always uses one pattern skips that step.\n\n")
+	header("")
+	cells = cells[:0]
+	for _, l := range libs {
+		m := rep.QRMasks[l]
+		var keys []string
+		total := 0
+		for k, v := range m {
+			keys = append(keys, k)
+			total += v
+		}
+		sort.Strings(keys)
+		if len(keys) == 1 {
+			cells = append(cells, fmt.Sprintf("always pattern %s", keys[0]))
+		} else {
+			cells = append(cells, fmt.Sprintf("%d different", len(keys)))
+		}
+	}
+	row("Mask patterns used", cells)
+
 	fmt.Fprintf(&b, "\n## Time to encode one symbol\n\n")
 	fmt.Fprintf(&b, "Median of 7 runs, encoding only (no image). Memory is what one call allocates.\n\n")
 	speed := map[string]rivalSpeed{}
@@ -411,6 +484,13 @@ func rivalsDoc(rep *rivalsReport) string {
 		}
 		row(fmt.Sprintf("%s, %d characters: time", symbologyTitle[c.Symbology], len(c.Data)), times)
 		row("memory, allocations", mem)
+		if s, ok := speed[ours+"|"+fixedMaskCase]; ok && c.Symbology == gen.QR {
+			fixed := []string{fmt.Sprintf("%.1f µs", s.NsPerOp/1000)}
+			for range libs[1:] {
+				fixed = append(fixed, "")
+			}
+			row("QR Code with the mask fixed by the caller (`qr.Options.Mask`), no mask selection: time", fixed)
+		}
 	}
 
 	fmt.Fprintf(&b, "\n## Size and dependencies\n\n")

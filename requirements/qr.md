@@ -23,3 +23,4 @@ są w `docs/adr/0002-qr.md`.
 | QR-013 | Z opcją `ShiftJIS` znaki dwubajtowe z zakresów 0x8140–0x9FFC i 0xE040–0xEBBF mogą być zapisane w trybie kanji (13 bitów na znak); para bajtów znaku nie jest rozdzielana. Publiczny przykład wartości 13-bitowych odtworzony. | thonky, „Kanji Mode Encoding” |
 | QR-014 | Opcje spoza zakresu i sprzeczne dają błąd `invalid-option`; błędy mają typ `*barcode.Error` ze stałym kodem. | ADR 0002 |
 | QR-015 | Dowolne dane i opcje dają symbol odczytywany przez własny dekoder do tych samych danych albo jawny błąd; koder nie panikuje. | ADR 0001, K5 |
+| QR-016 | Wybór maski liczony na wierszach i kolumnach spakowanych w bity daje dla każdej wersji, poziomu i maski tę samą ocenę karną i tę samą maskę, co prosty zapis moduł po module. | ADR 0002 |

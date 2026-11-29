@@ -1,5 +1,7 @@
 package pdf417
 
+import "sync"
+
 // Zamiana danych na słowa kodowe (bez długości, wypełnienia i korekcji).
 //
 // Trzy tryby (Wikipedia, „PDF417”; opis w patencie US 5 243 655):
@@ -133,30 +135,50 @@ type step struct {
 
 const infinite = int32(1) << 30
 
+var stepPool = sync.Pool{New: func() any { return new([][numStates]step) }}
+
 // plan liczy najkrótszy zapis danych i zwraca słowa kodowe.
 func plan(data []byte) []int {
 	n := len(data)
-	cost := make([][numStates]int32, n+1)
-	steps := make([][numStates]step, n+1)
-	for i := range cost {
-		for s := range cost[i] {
-			cost[i][s] = infinite
-		}
+	// Koszty są potrzebne tylko dla bieżącej i następnej pozycji; kroki dla wszystkich, do odtworzenia planu.
+	// Tablica kroków wraca do puli, żeby kodowanie wielu symboli nie zajmowało za każdym razem nowej pamięci.
+	var cost [2][numStates]int32
+	buf := stepPool.Get().(*[][numStates]step)
+	defer stepPool.Put(buf)
+	if cap(*buf) < n+1 {
+		*buf = make([][numStates]step, n+1)
+	}
+	steps := (*buf)[:n+1]
+	for s := range cost[0] {
+		cost[0][s] = infinite
 	}
 	cost[0][stText] = 0
+	for s := range steps[0] {
+		steps[0][s] = step{}
+	}
+	// relax poprawia koszt stanu to na pozycji i; pozycja i ma koszty w cost[i%2].
 	relax := func(i int, to int, c int32, st step) bool {
-		if c < cost[i][to] {
-			cost[i][to], steps[i][to] = c, st
+		if c < cost[i%2][to] {
+			cost[i%2][to], steps[i][to] = c, st
 			return true
 		}
 		return false
 	}
 	for i := 0; i <= n; i++ {
+		cur := &cost[i%2]
+		if i < n {
+			for s := range cost[(i+1)%2] {
+				cost[(i+1)%2][s] = infinite
+			}
+			for s := range steps[i+1] {
+				steps[i+1][s] = step{}
+			}
+		}
 		// Przejścia bez zużycia znaku: zmiany podtrybu i trybu. Powtarzamy, aż nic się nie poprawi.
 		for changed := true; changed; {
 			changed = false
 			for from := 0; from < numStates; from++ {
-				c := cost[i][from]
+				c := cur[from]
 				if c == infinite {
 					continue
 				}
@@ -194,7 +216,7 @@ func plan(data []byte) []int {
 		}
 		ch := data[i]
 		for from := 0; from < numStates; from++ {
-			c := cost[i][from]
+			c := cur[from]
 			if c == infinite {
 				continue
 			}
@@ -244,7 +266,7 @@ func plan(data []byte) []int {
 		if s < stByte && s%2 == 1 {
 			continue
 		}
-		if cost[n][s] < infinite && (best < 0 || cost[n][s] < cost[n][best]) {
+		if cost[n%2][s] < infinite && (best < 0 || cost[n%2][s] < cost[n%2][best]) {
 			best = s
 		}
 	}
