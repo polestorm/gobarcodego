@@ -19,6 +19,9 @@ doc, err := pdf417.Encode([]byte("Shipment 00340123450000000018"), pdf417.Option
 
 data, err := gs1.Parse("(01)09506000134352(17)261231(10)AB-12")
 dm, err := datamatrix.Encode(data, datamatrix.Options{GS1: true})
+
+spec, _ := gs1.LookupSymbolSpec(gs1.SST6, gs1.GS1DataMatrix)   // healthcare label: 0.254–0.990 mm
+x, dots, ok := spec.FitX(300)                                  // module size in whole printer dots
 ```
 
 Encoders return a `*barcode.Symbol` (a grid of modules with its quiet zone); errors are `*barcode.Error` values
@@ -30,7 +33,9 @@ Goals:
 - **no larger than needed**: QR versions and Data Matrix sizes no larger than those of established encoders;
 - **print-ready SVG**: sizes in millimetres, the quiet zone the symbology requires, one path per symbol, no ids,
   `<defs>` or `url(#)`, so many symbols can sit on one HTML page or PDF without collisions;
-- **GS1 done right**: FNC1 placement from the Application Identifier table, check digits;
+- **GS1 done right**: FNC1 placement from the Application Identifier table, check digits, and the GS1 symbol
+  specification tables (smallest, target and largest module size per use) with a check against printer
+  resolution;
 - **deterministic**: the same input and options give the same bytes.
 
 Not in scope: decoding images, print quality grading, Micro QR, rMQR, Aztec, MaxiCode, DotCode, MicroPDF417,

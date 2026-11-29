@@ -1,9 +1,9 @@
-# GS1: identyfikatory zastosowania, FNC1, cyfry kontrolne
+# GS1: identyfikatory zastosowania, FNC1, cyfry kontrolne, wymiary symboli
 
 Pakiet `gs1`. Źródła publiczne: GS1 General Specifications (identyfikatory zastosowania, długości z góry
 określone, zestawy znaków 82 i 39, cyfra kontrolna, zapis do odczytu przez człowieka) oraz GS1 Barcode Syntax
 Dictionary (tabela identyfikatorów w postaci czytelnej dla programu; `internal/gs1table/README.md`). Zakres
-i wybory własne: `docs/adr/0005-gs1.md`.
+i wybory własne: `docs/adr/0005-gs1.md`, tabela wymiarów symboli: `docs/adr/0007-gs1-symbol-specifications.md`.
 
 | Id | Wymaganie | Źródło |
 |---|---|---|
@@ -15,3 +15,8 @@ i wybory własne: `docs/adr/0005-gs1.md`.
 | GS1-006 | Dane kodera są dzielone z powrotem na elementy i zapisywane z nawiasami (napis do wydruku); zamiana w obie strony jest odwracalna. Separator jest wymagany po elemencie zmiennej długości i dopuszczalny po każdym. | GS1 General Specifications, „Human readable interpretation” |
 | GS1-007 | Nieznany identyfikator, błąd zapisu z nawiasami, zła długość, znak spoza zestawu, zła cyfra kontrolna, brak elementów i separator na końcu dają błąd `*barcode.Error` z kodem `invalid-data`. | ADR 0005 |
 | GS1-008 | Dane z pakietu `gs1` zakodowane jako GS1 DataMatrix, GS1 QR i GS1-128 wracają z własnego dekodera bez zmian; GS1-128 niesie zapis z nawiasami jako napis do wydruku. | ADR 0005 |
+| GS1-009 | Tabela wymiarów symboli zawiera wiersze tablic 1–13 (z dodatkami tablic 1 i 3 oraz częściami tablic 7 i 12) dla symbolik, które moduł koduje: 70 wierszy, każdy z najmniejszym, docelowym i największym wymiarem modułu, najmniejszą wysokością kresek symbolu liniowego dla tych trzech wymiarów, strefami ciszy i wymaganiem jakości. Wymiary w milimetrach zgadzają się z osobno przepisanymi wymiarami w calach. | GS1 General Specifications 26.0, rozdz. 5.12.3, tablice 5-44 … 5-59 |
+| GS1-010 | Wiersz wyszukuje się po tablicy i symbolice; symbolika, której tablica nie dopuszcza, daje brak wiersza. Tablica podaje swój numer i rozdział specyfikacji. | GS1 General Specifications 26.0, rozdz. 5.12.3; ADR 0007 |
+| GS1-011 | Sprawdzenie wydruku: wymiar modułu poza zakresem wiersza albo kreski niższe niż najmniejsza wysokość dla tego wymiaru dają błąd z kodem `invalid-option`. Najmniejsza wysokość między wymiarami z tablicy jest interpolowana liniowo. Wysokość symbolu 2D nie jest sprawdzana. | GS1 General Specifications 26.0, rozdz. 5.12.3; ADR 0007 |
+| GS1-012 | Dla rozdzielczości drukarki pomocnik zwraca wymiar modułu równy całkowitej liczbie kropek, mieszczący się w zakresie wiersza i najbliższy wymiarowi docelowemu (bez wymiaru docelowego: najwęższy), albo informację, że takiego nie ma. | ADR 0007 |
+| GS1-013 | Strefy ciszy, które nadają kodery modułu, nie są mniejsze od wymaganych w żadnym wierszu tabeli dla danej symboliki. | GS1 General Specifications 26.0, rozdz. 5.12.3 |

@@ -4,6 +4,10 @@
 // check digits (GTIN, SSCC, GLN and the other keys). The table is generated from the GS1 Barcode Syntax
 // Dictionary.
 //
+// The package also holds the GS1 symbol specification tables: the smallest, target and largest module size
+// (X-dimension), the smallest bar height and the quiet zones for each kind of symbol in each use, with helpers
+// that check a print size and pick a module size for a printer resolution (SymbolSpec).
+//
 // The package checks syntax only. The meaning of the data (whether a date exists, which identifiers must appear
 // together, what UDI requires) is left to the caller.
 package gs1

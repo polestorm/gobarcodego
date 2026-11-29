@@ -5,7 +5,7 @@
 ## Źródła, z których piszemy
 
 - **GS1 General Specifications** (bezpłatne, gs1.org): identyfikatory zastosowania, FNC1, cyfry kontrolne, wymiary
-  symboli, przykłady;
+  symboli, przykłady; tabela wymiarów symboli w `gs1/symbolspec.go` jest przepisana z wydania 26.0 (ADR 0007);
 - publiczne opisy algorytmów symbolik: opisy krok po kroku budowy QR (pojemności, bloki, rozmieszczenie, maski, BCH),
   opisy Data Matrix ECC 200 i jego kodowań, opisy Code 128, EAN/UPC i ITF; wygasłe patenty opisujące te symboliki
   (publiczne teksty urzędów patentowych). Każde źródło z adresem w komentarzu albo w ADR;

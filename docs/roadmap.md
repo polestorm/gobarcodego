@@ -14,7 +14,7 @@ Szacunki z 2026-11-26, w godzinach pracy z asystentem. Kryteria zakończenia ca�
 | 7 | `internal/verify`: dekoder idealnej macierzy QR i Data Matrix, odczyt szerokości 1D, wyrocznia fuzzingu | 5–7 h | zrobione 2026-11-27: QR, Data Matrix i symboliki 1D, osiem celów `FuzzEncode` |
 | 8 | utwardzanie i odbiór: K1 i K2 na pełnym korpusie, fuzzing, wydajność, próba w PDF przez `gopdfgo`, wydruk i skan, pakiet dowodów | 4–6 h | w toku 2026-11-28: K1 i K2 na 100 000 próbek, K3, próba w PDF, pakiet dowodów i metodologia zrobione (`testing.md`); czekają: fuzzing 24 h (kolejka Synology), wydruk i skan |
 | 9 | PDF417 (decyzja właściciela z 2026-11-28, pytanie 4): tryby tekstowy, bajtowy i liczbowy z wyborem minimalnym, poziomy korekcji 0–8, Reed–Solomon nad GF(929), układ wierszy i kolumn, zapis, dekoder w `internal/verify`, K1 i K2 wobec zxing-cpp | 10–14 h | zrobione 2026-11-28 (`pdf417`, ADR 0006, `testing.md`); czeka drugi dekoder zewnętrzny i potwierdzenie tablicy wzorców (pytanie 9) |
-| 10 | `gs1`: tabela wymiarów symboli według zastosowania z GS1 General Specifications (najmniejszy, docelowy i największy wymiar modułu), pomocnik sprawdzający drukowalność (pytanie 5) | 3–4 h | — |
+| 10 | `gs1`: tabela wymiarów symboli według zastosowania z GS1 General Specifications (najmniejszy, docelowy i największy wymiar modułu), pomocnik sprawdzający drukowalność (pytanie 5) | 3–4 h | zrobione 2026-11-29 (`gs1/symbolspec.go`, ADR 0007, `testing.md`) |
 | | **razem** | **60–84 h** | |
 
 Rozmiar docelowy: 4–6 tys. linii kodu bez testów.

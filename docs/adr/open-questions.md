@@ -33,7 +33,8 @@
 5. **Wzorce wydruku.** Czy dodajemy pomocnik minimalnego rozmiaru modułu według zastosowania (np. tabela wymiarów
    symboli GS1 dla opieki zdrowotnej z GS1 General Specifications), żeby szablon etykiety mógł sprawdzić, czy symbol
    jest drukowalny? Rekomendacja: tak, w `gs1`, jako dane z odwołaniem do rozdziału specyfikacji GS1.
-   **Odpowiedź właściciela (2026-11-28):** tak, w v1 (etap 10 w `../roadmap.md`).
+   **Odpowiedź właściciela (2026-11-28):** tak, w v1 (etap 10 w `../roadmap.md`). Zrobione 2026-11-29
+   (`0007-gs1-symbol-specifications.md`).
 6. **libdmtx w skali 4 (K1).** `dmtxread` 0.7.5 z domyślnymi ustawieniami nie znajduje części symboli prostokątnych
    w PNG o skali 4 (pomiar 2026-11-27 na symbolach z własnego kodera libdmtx: 3 z 2000 i 1 z 6000), choć czyta je
    z innym ustawieniem szukania (`-q 10`, `-S 2`) albo w skali 5 i większej. `tools/compare` powtarza więc nieudany

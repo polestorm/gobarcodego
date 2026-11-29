@@ -62,9 +62,10 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   wymiarów symboli GS1 w v1 (etap 10); etap 9 zrobiony 2026-11-28 (`pdf417`,
   tablica wzorców z pomiaru: `internal/pdf417table`, `internal/pdf417tab`, dekoder w `internal/verify`,
   `docs/adr/0006-pdf417.md`); czekają: pytanie 9 (drugi dekoder PDF417, potwierdzenie tablicy z pomiaru),
-  **etap 10** (tabela wymiarów symboli GS1), nowa kampania fuzzingu 24 h z celem `pdf417` (kampania
-  `154a1f0` w kolejce go nie obejmuje), kampania fuzzingu 24 h w kolejce Synology
-  (`~/fuzz/gobarcodego/<commit>`), wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
+  kampania fuzzingu 24 h w kolejce Synology (`~/fuzz/gobarcodego/9fae831`, zlecona 2026-11-29, obejmuje
+  cel `pdf417`; kampania `154a1f0` przepadła przy restarcie NAS-u 2026-11-28 i nie ruszyła), pełny pomiar
+  PDF417 na 100 000 próbek; etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
+  przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
 - nowy koder dopisuje się w czterech miejscach: `candidateSupports` i `candidateEncode` w
   `tools/compare/candidate.go`, `fuzzTargets` w `fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
   dekoder w `internal/verify`;
