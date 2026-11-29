@@ -231,9 +231,8 @@ the text in another form (no ECI header, for instance) can be smaller for that r
 **Time and memory.** One typical input per symbology (they are in `speedCases` in
 `tools/compare/rivalsreport.go`), encoding only, from the input to the grid of modules, no image. Seven runs of
 `testing.Benchmark` (about a second each), median time; bytes and allocations per call as the benchmark reports
-them. One process, one machine; other work on the machine adds noise of a few percent. gobarcodego's symbol of
-a linear barcode is a grid with one row per module of bar height, the others return a single row, which is why
-it allocates more for those.
+them. One process, one machine; other work on the machine adds noise of a few percent. For a linear barcode
+every library returns one row of bars (gobarcodego with the bar height next to it, in `Symbol.RowHeight`).
 
 **Program size and dependencies.** `tools/compare/sizeprog` has one small program per library that encodes
 its argument as a QR Code, and one without a library. Each is built with

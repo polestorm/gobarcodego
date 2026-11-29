@@ -1,7 +1,7 @@
 {
   "command": "rivals -n 2000 -out <tmp>/rivals.json -doc <tmp>/comparison.md",
   "date": "2026-11-29",
-  "commit": "5d97e60",
+  "commit": "42c5a9e",
   "host": "darwin/arm64, 10 CPU, go1.26.6",
   "programs": {
     ".venv/bin/python": "pdf417decoder 1.0.8 (Python 3.9.6, opencv-python 5.1.0, numpy 2.0.2, Pillow 11.3.0)",
@@ -383,15 +383,15 @@
     {
       "library": "gobarcodego",
       "case": "qr",
-      "nsPerOp": 11378,
+      "nsPerOp": 11621,
       "runsNsPerOp": [
-        11422,
-        11386,
-        11378,
-        11376,
-        11376,
-        11394,
-        11371
+        11637,
+        11621,
+        11583,
+        11654,
+        11617,
+        11590,
+        11628
       ],
       "bytesPerOp": 2992,
       "allocsPerOp": 18
@@ -399,15 +399,15 @@
     {
       "library": "gobarcodego",
       "case": "qr-fixed-mask",
-      "nsPerOp": 7699,
+      "nsPerOp": 7822,
       "runsNsPerOp": [
-        7683,
-        7680,
-        7699,
-        7716,
-        7722,
-        7715,
-        7699
+        7834,
+        7859,
+        7822,
+        7817,
+        7845,
+        7817,
+        7819
       ],
       "bytesPerOp": 2992,
       "allocsPerOp": 18
@@ -415,15 +415,15 @@
     {
       "library": "boombuler/barcode",
       "case": "qr",
-      "nsPerOp": 1030059,
+      "nsPerOp": 1044480,
       "runsNsPerOp": [
-        1079962,
-        1041960,
-        1044528,
-        1030059,
-        1028236,
-        1028426,
-        1028400
+        1087634,
+        1056942,
+        1044480,
+        1039859,
+        1038915,
+        1042755,
+        1060760
       ],
       "bytesPerOp": 127341,
       "allocsPerOp": 743
@@ -431,31 +431,31 @@
     {
       "library": "makiuchi-d/gozxing",
       "case": "qr",
-      "nsPerOp": 145917,
+      "nsPerOp": 146357,
       "runsNsPerOp": [
-        146922,
-        145725,
-        145800,
-        145917,
-        145776,
-        145996,
-        146237
+        150479,
+        146216,
+        146357,
+        147442,
+        146372,
+        146038,
+        146290
       ],
-      "bytesPerOp": 142739,
+      "bytesPerOp": 142738,
       "allocsPerOp": 1013
     },
     {
       "library": "skip2/go-qrcode",
       "case": "qr",
-      "nsPerOp": 254663,
+      "nsPerOp": 258168,
       "runsNsPerOp": [
-        255755,
-        254491,
-        254558,
-        254918,
-        254886,
-        254559,
-        254663
+        260426,
+        258257,
+        257552,
+        258079,
+        258760,
+        258168,
+        258037
       ],
       "bytesPerOp": 236361,
       "allocsPerOp": 5804
@@ -463,15 +463,15 @@
     {
       "library": "yeqown/go-qrcode",
       "case": "qr",
-      "nsPerOp": 180615,
+      "nsPerOp": 181951,
       "runsNsPerOp": [
-        179685,
-        180992,
-        180615,
-        181051,
-        181139,
-        179239,
-        179731
+        181774,
+        181374,
+        181951,
+        181613,
+        183193,
+        183590,
+        184669
       ],
       "bytesPerOp": 106512,
       "allocsPerOp": 2195
@@ -479,15 +479,15 @@
     {
       "library": "rsc.io/qr",
       "case": "qr",
-      "nsPerOp": 10195,
+      "nsPerOp": 10049,
       "runsNsPerOp": [
-        10156,
-        10155,
-        10150,
-        10200,
-        10195,
-        10281,
-        10255
+        10060,
+        10037,
+        10037,
+        10067,
+        10049,
+        10042,
+        10050
       ],
       "bytesPerOp": 28347,
       "allocsPerOp": 71
@@ -495,15 +495,15 @@
     {
       "library": "gobarcodego",
       "case": "datamatrix",
-      "nsPerOp": 4292,
+      "nsPerOp": 4295,
       "runsNsPerOp": [
-        4299,
-        4291,
-        4297,
-        4289,
-        4294,
-        4287,
-        4292
+        4280,
+        4268,
+        4280,
+        4315,
+        4295,
+        4304,
+        4307
       ],
       "bytesPerOp": 9416,
       "allocsPerOp": 17
@@ -511,15 +511,15 @@
     {
       "library": "boombuler/barcode",
       "case": "datamatrix",
-      "nsPerOp": 8655,
+      "nsPerOp": 8636,
       "runsNsPerOp": [
-        8657,
-        8671,
         8654,
-        8655,
-        8623,
-        8653,
-        8669
+        8624,
+        8626,
+        8636,
+        8633,
+        8659,
+        8637
       ],
       "bytesPerOp": 33696,
       "allocsPerOp": 257
@@ -527,15 +527,15 @@
     {
       "library": "makiuchi-d/gozxing",
       "case": "datamatrix",
-      "nsPerOp": 4130,
+      "nsPerOp": 4029,
       "runsNsPerOp": [
-        4130,
-        4134,
-        4126,
-        4130,
-        4122,
-        4125,
-        4131
+        4042,
+        4027,
+        4022,
+        4022,
+        4029,
+        4032,
+        4068
       ],
       "bytesPerOp": 2600,
       "allocsPerOp": 44
@@ -543,31 +543,31 @@
     {
       "library": "gobarcodego",
       "case": "pdf417",
-      "nsPerOp": 25815,
+      "nsPerOp": 24718,
       "runsNsPerOp": [
-        25960,
-        25891,
-        25787,
-        25777,
-        25815,
-        25818,
-        25776
+        24925,
+        24753,
+        24719,
+        24718,
+        24650,
+        24658,
+        24626
       ],
-      "bytesPerOp": 9681,
-      "allocsPerOp": 23
+      "bytesPerOp": 5454,
+      "allocsPerOp": 22
     },
     {
       "library": "boombuler/barcode",
       "case": "pdf417",
-      "nsPerOp": 8486,
+      "nsPerOp": 8058,
       "runsNsPerOp": [
-        8483,
-        8472,
-        8499,
-        8498,
-        8505,
-        8486,
-        8478
+        8057,
+        8052,
+        8086,
+        8068,
+        8058,
+        8054,
+        8062
       ],
       "bytesPerOp": 9248,
       "allocsPerOp": 86
@@ -575,31 +575,31 @@
     {
       "library": "gobarcodego",
       "case": "code128",
-      "nsPerOp": 1304,
+      "nsPerOp": 496,
       "runsNsPerOp": [
-        1286,
-        1288,
-        1294,
-        1304,
-        1309,
-        1313,
-        1316
+        496,
+        515,
+        506,
+        506,
+        496,
+        496,
+        494
       ],
-      "bytesPerOp": 12360,
-      "allocsPerOp": 11
+      "bytesPerOp": 312,
+      "allocsPerOp": 4
     },
     {
       "library": "boombuler/barcode",
       "case": "code128",
-      "nsPerOp": 902,
+      "nsPerOp": 904,
       "runsNsPerOp": [
-        899,
-        899,
-        902,
-        900,
-        909,
-        906,
-        902
+        905,
+        905,
+        903,
+        904,
+        904,
+        905,
+        903
       ],
       "bytesPerOp": 1264,
       "allocsPerOp": 7
@@ -607,15 +607,15 @@
     {
       "library": "makiuchi-d/gozxing",
       "case": "code128",
-      "nsPerOp": 762,
+      "nsPerOp": 750,
       "runsNsPerOp": [
         750,
-        753,
-        762,
-        760,
-        763,
-        768,
-        771
+        751,
+        750,
+        750,
+        750,
+        750,
+        753
       ],
       "bytesPerOp": 1272,
       "allocsPerOp": 12
@@ -623,31 +623,31 @@
     {
       "library": "gobarcodego",
       "case": "ean13",
-      "nsPerOp": 637,
+      "nsPerOp": 136,
       "runsNsPerOp": [
-        652,
-        648,
-        632,
-        607,
-        604,
-        638,
-        637
+        139,
+        136,
+        135,
+        135,
+        141,
+        138,
+        136
       ],
-      "bytesPerOp": 7160,
-      "allocsPerOp": 9
+      "bytesPerOp": 224,
+      "allocsPerOp": 4
     },
     {
       "library": "boombuler/barcode",
       "case": "ean13",
       "nsPerOp": 340,
       "runsNsPerOp": [
-        340,
-        340,
-        344,
-        347,
-        342,
+        341,
         339,
-        339
+        341,
+        340,
+        339,
+        339,
+        340
       ],
       "bytesPerOp": 672,
       "allocsPerOp": 5
@@ -655,15 +655,15 @@
     {
       "library": "makiuchi-d/gozxing",
       "case": "ean13",
-      "nsPerOp": 344,
+      "nsPerOp": 339,
       "runsNsPerOp": [
+        339,
+        339,
+        339,
+        339,
+        340,
         344,
-        343,
-        350,
-        345,
-        343,
-        343,
-        344
+        342
       ],
       "bytesPerOp": 464,
       "allocsPerOp": 8
@@ -672,9 +672,9 @@
   "build": [
     {
       "library": "gobarcodego",
-      "version": "5d97e60",
-      "programBytes": 1708338,
-      "addedBytes": 66992,
+      "version": "42c5a9e",
+      "programBytes": 1708354,
+      "addedBytes": 67008,
       "otherModules": []
     },
     {

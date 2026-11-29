@@ -1,6 +1,6 @@
 # Comparison with other Go barcode libraries
 
-Written by `go run . rivals` in `tools/compare` on 2026-11-29 at commit `5d97e60` (darwin/arm64, 10 CPU, go1.26.6); do not edit by hand. Method, corpus
+Written by `go run . rivals` in `tools/compare` on 2026-11-29 at commit `42c5a9e` (darwin/arm64, 10 CPU, go1.26.6); do not edit by hand. Method, corpus
 and settings: [methodology.md](methodology.md). Raw result: [measurements/rivals.json](measurements/rivals.json).
 🥇 marks the best value in a row.
 
@@ -8,7 +8,7 @@ and settings: [methodology.md](methodology.md). Raw result: [measurements/rivals
 
 |  | gobarcodego | boombuler/barcode | makiuchi-d/gozxing | skip2/go-qrcode | yeqown/go-qrcode | rsc.io/qr |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Version measured | `5d97e60` | `v1.1.1` | `v0.1.1` | `v0.0.0-20200617195104-da1b6568686e` | `v2.3.0` | `v0.2.0` |
+| Version measured | `42c5a9e` | `v1.1.1` | `v0.1.1` | `v0.0.0-20200617195104-da1b6568686e` | `v2.3.0` | `v0.2.0` |
 
 ## Symbols read back
 
@@ -92,17 +92,17 @@ Median of 7 runs, encoding only (no image). Memory is what one call allocates.
 
 |  | gobarcodego | boombuler/barcode | makiuchi-d/gozxing | skip2/go-qrcode | yeqown/go-qrcode | rsc.io/qr |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| QR Code, 63 characters: time | 11.4 µs | 1030.1 µs | 145.9 µs | 254.7 µs | 180.6 µs | 10.2 µs 🥇 |
+| QR Code, 63 characters: time | 11.6 µs | 1044.5 µs | 146.4 µs | 258.2 µs | 182.0 µs | 10.0 µs 🥇 |
 | memory, allocations | 3.0 kB in 18 🥇 | 127.3 kB in 743 | 142.7 kB in 1013 | 236.4 kB in 5804 | 106.5 kB in 2195 | 28.3 kB in 71 |
-| QR Code with the mask fixed by the caller (`qr.Options.Mask`), no mask selection: time | 7.7 µs |  |  |  |  |  |
-| Data Matrix, 39 characters: time | 4.3 µs | 8.7 µs | 4.1 µs 🥇 | – | – | – |
+| QR Code with the mask fixed by the caller (`qr.Options.Mask`), no mask selection: time | 7.8 µs |  |  |  |  |  |
+| Data Matrix, 39 characters: time | 4.3 µs | 8.6 µs | 4.0 µs 🥇 | – | – | – |
 | memory, allocations | 9.4 kB in 17 | 33.7 kB in 257 | 2.6 kB in 44 🥇 | – | – | – |
-| PDF417, 71 characters: time | 25.8 µs | 8.5 µs 🥇 | – | – | – | – |
-| memory, allocations | 9.7 kB in 23 | 9.2 kB in 86 🥇 | – | – | – | – |
-| Code 128, 13 characters: time | 1.3 µs | 0.9 µs | 0.8 µs 🥇 | – | – | – |
-| memory, allocations | 12.4 kB in 11 | 1.3 kB in 7 🥇 | 1.3 kB in 12 | – | – | – |
-| EAN-13, 13 characters: time | 0.6 µs | 0.3 µs 🥇 | 0.3 µs | – | – | – |
-| memory, allocations | 7.2 kB in 9 | 0.7 kB in 5 | 0.5 kB in 8 🥇 | – | – | – |
+| PDF417, 71 characters: time | 24.7 µs | 8.1 µs 🥇 | – | – | – | – |
+| memory, allocations | 5.5 kB in 22 🥇 | 9.2 kB in 86 | – | – | – | – |
+| Code 128, 13 characters: time | 0.5 µs 🥇 | 0.9 µs | 0.8 µs | – | – | – |
+| memory, allocations | 0.3 kB in 4 🥇 | 1.3 kB in 7 | 1.3 kB in 12 | – | – | – |
+| EAN-13, 13 characters: time | 0.1 µs 🥇 | 0.3 µs | 0.3 µs | – | – | – |
+| memory, allocations | 0.2 kB in 4 🥇 | 0.7 kB in 5 | 0.5 kB in 8 | – | – | – |
 
 ## Size and dependencies
 

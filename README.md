@@ -19,13 +19,14 @@ decoders (corpus and method are linked under the table):
 | QR symbols smaller than gobarcodego's |  | 0.7% | 0.0% | 0.9% | 0.7% | 0.7% |
 | Data Matrix symbols larger than gobarcodego's |  | 56.4% | 0.3% | – | – | – |
 | Data Matrix symbols smaller than gobarcodego's |  | 0.0% | 0.0% | – | – | – |
-| Time, QR Code of a 63-character URL[^bench] | 11.4 µs | 1030 µs | 146 µs | 255 µs | 181 µs | 10.2 µs 🥇 |
+| Time, QR Code of a 63-character URL[^bench] | 11.6 µs | 1045 µs | 146 µs | 258 µs | 182 µs | 10.0 µs 🥇 |
 | Chooses the QR mask pattern by penalty score[^mask] | yes | yes | yes | yes | yes | always pattern 0 |
-| Time with the mask fixed by the caller[^fixed] | 7.7 µs 🥇 |  |  |  |  | 10.2 µs |
+| Time with the mask fixed by the caller[^fixed] | 7.8 µs 🥇 |  |  |  |  | 10.0 µs |
 | Memory allocated for it | 3.0 kB 🥇 | 127 kB | 143 kB | 236 kB | 107 kB | 28 kB |
-| Time, Data Matrix of 39 characters | 4.3 µs | 8.7 µs | 4.1 µs 🥇 | – | – | – |
-| Time, PDF417 of 71 characters | 25.8 µs | 8.5 µs 🥇 | – | – | – | – |
-| Time, Code 128 of 13 characters | 1.3 µs | 0.9 µs | 0.8 µs 🥇 | – | – | – |
+| Time, Data Matrix of 39 characters | 4.3 µs | 8.6 µs | 4.0 µs 🥇 | – | – | – |
+| Time, PDF417 of 71 characters | 24.7 µs | 8.1 µs 🥇 | – | – | – | – |
+| Time, Code 128 of 13 characters | 0.5 µs 🥇 | 0.9 µs | 0.8 µs | – | – | – |
+| Memory allocated for it | 0.3 kB 🥇 | 1.3 kB | 1.3 kB | – | – | – |
 | Added to a program (QR only)[^prog] | 67 kB 🥇 | 102 kB | 1027 kB | 255 kB | 404 kB | 67 kB |
 | Other modules required | 0 🥇 | 0 🥇 | 2 | 0 🥇 | 2 | 0 🥇 |
 | GS1 element strings (FNC1, syntax, check digits) | yes | no | no | no | no | no |
@@ -81,14 +82,13 @@ repeat it: [How the comparison was measured](#how-the-comparison-was-measured), 
   HTML page or in one PDF without colliding.
 - **The same bytes every time**, on every system and Go version: no clock, no randomness, no map order.
 - **Small and self-contained**: 67 kB added to a program for QR Code, no other modules, no cgo.
-- **Evidence, not claims**: 85 numbered requirements, each with a test; every number here comes from a tool in
+- **Evidence, not claims**: 86 numbered requirements, each with a test; every number here comes from a tool in
   the repository and a raw result next to it.
 
 Where it is weaker: rsc.io/qr encodes a QR Code about a tenth faster by default, because it skips the choice
 of the mask pattern (with the mask fixed, gobarcodego is the faster of the two); boombuler/barcode encodes
-PDF417 three times faster, though most of its PDF417 symbols were not read back; for the linear symbologies the
-others are up to twice as fast, at about a microsecond per symbol in every case. gobarcodego allocates more memory for linear symbols, since its
-result is a full grid of modules rather than one row. It does not read barcodes (gozxing does), draws no text
+PDF417 three times faster, though most of its PDF417 symbols were not read back; gozxing encodes Data Matrix
+slightly faster and with less memory. It does not read barcodes (gozxing does), draws no text
 under linear symbols (it returns the text for the caller to lay out), and has no Aztec, Code 39, Code 93,
 Codabar, UPC-E, Micro QR or DataBar. It is new and has no users outside the family of libraries it was written
 for.
@@ -148,7 +148,7 @@ Version 0.1.0. The API may still change before 1.0. Requires Go 1.22 or newer.
   bytes; Data Matrix sizes not larger than the best of libdmtx and zxing-cpp for 100%.
 - Through PDF: symbols written as SVG, placed in a page, converted to PDF and rasterised at 300 dpi are read
   back in every case measured (1,000 inputs per symbology).
-- Requirements: 85 of 85 have a test.
+- Requirements: 86 of 86 have a test.
 - Not yet done: the 24-hour fuzzing campaign on the release (queued), the 100,000-input run for PDF417, and
   the print-and-scan test of the sample sheet ([docs/print-test](docs/print-test/)).
 
