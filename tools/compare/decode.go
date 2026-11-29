@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/polestorm/gobarcodego/barcode"
 	"github.com/polestorm/gobarcodego/internal/verify"
 	"regexp"
 	"strconv"
@@ -122,14 +123,25 @@ func zxingRead(paths []string, format string) map[string]reading {
 // verifyRead czyta obraz PDF417 własnym dekoderem idealnej macierzy (internal/verify). To nie jest dekoder
 // niezależny w rozumieniu K1; zastępuje drugi dekoder zewnętrzny, dopóki go nie ma.
 func verifyRead(path string, scale int) reading {
+	var got *verify.PDF417Result
 	sym, err := symbolFromPNG(path, scale)
-	if err != nil {
-		return reading{Err: err.Error()}
+	if err == nil {
+		sym.QuietLeft, sym.QuietRight, sym.QuietTop, sym.QuietBottom = 2, 2, 2, 2 // obraz ma strefę ciszy; ramka ciemnych pikseli jej nie niesie
+		got, err = verify.PDF417(sym)
 	}
-	sym.QuietLeft, sym.QuietRight, sym.QuietTop, sym.QuietBottom = 2, 2, 2, 2 // obraz ma strefę ciszy; ramka ciemnych pikseli jej nie niesie
-	got, err := verify.PDF417(sym)
 	if err != nil {
-		return reading{Err: err.Error()}
+		// Obraz ze strony PDF: moduł nie ma całkowitej liczby pikseli.
+		first := err
+		_, err = pdf417FromRaster(path, func(s *barcode.Symbol) bool {
+			r, e := verify.PDF417(s)
+			if e == nil {
+				got = r
+			}
+			return e == nil
+		})
+		if err != nil {
+			return reading{Err: first.Error() + "; " + err.Error()}
+		}
 	}
 	return reading{Found: true, Bytes: got.Data, Version: strconv.Itoa(got.DataCodewords)}
 }

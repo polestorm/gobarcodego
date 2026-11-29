@@ -11,6 +11,7 @@ import (
 	"github.com/polestorm/gobarcodego/datamatrix"
 	"github.com/polestorm/gobarcodego/gs1"
 	"github.com/polestorm/gobarcodego/linear"
+	"github.com/polestorm/gobarcodego/pdf417"
 	"github.com/polestorm/gobarcodego/qr"
 	"github.com/polestorm/gobarcodego/render"
 )
@@ -39,6 +40,7 @@ func sheetItems() []sheetItem {
 		fatal(err)
 	}
 	const url = "https://example.com/d/F-31/3"
+	const pdfText = "EQ-2026-00417; LOT 2026-11/A7; 2027-12-31"
 	return []sheetItem{
 		{"QR, poziom M", url, 0.5, must(qr.Encode([]byte(url), qr.Options{}))},
 		{"QR, poziom M", url, 0.33, must(qr.Encode([]byte(url), qr.Options{}))},
@@ -58,6 +60,8 @@ func sheetItems() []sheetItem {
 		{"UPC-A", "036000291452", 0.33, must(linear.UPCA([]byte("03600029145"), linear.Options{}))},
 		{"ITF-14 z ramką", "09521234500001", 0.5, must(linear.ITF14([]byte("0952123450000"), linear.Options{}))},
 		{"ITF-14 z ramką, wielkość nominalna", "09521234500001", 1.016, must(linear.ITF14([]byte("0952123450000"), linear.Options{}))},
+		{"PDF417", pdfText, 0.33, must(pdf417.Encode([]byte(pdfText), pdf417.Options{}))},
+		{"PDF417", pdfText, 0.25, must(pdf417.Encode([]byte(pdfText), pdf417.Options{}))},
 	}
 }
 

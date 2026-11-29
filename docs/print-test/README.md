@@ -1,7 +1,7 @@
 # Arkusz próbny wydruku (K8)
 
 `sheet.pdf` (i źródło `sheet.html`) wytwarza `go run . sheet -out ../../docs/print-test -gopdfgo P -gopdfgo-fonts D`
-w `tools/compare`; numer commita jest w nagłówku arkusza. Arkusz ma 18 symboli: każdą symbolikę w wielkości
+w `tools/compare`; numer commita jest w nagłówku arkusza. Arkusz ma 20 symboli: każdą symbolikę w wielkości
 nominalnej i w najmniejszej, jaką chcemy drukować.
 
 Jak wykonać próbę:
