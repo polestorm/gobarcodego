@@ -83,8 +83,33 @@ const (
 	stText    = 0          // + 2·podtryb + parzystość
 	stByte    = 8          // + 0–5
 	stNumeric = stByte + 6 // + 0–44
-	numStates = stNumeric + 45
+	// stAlphaAfterPunct: wielkie litery, parzysta liczba wartości, a ostatnią wartością było przejście
+	// z interpunkcji (29). Z tego stanu nie zapisujemy bajtu słowem 913: dekoder pdf417decoder pomija wartość
+	// 29 stojącą na końcu słowa przed słowem sterującym, także wtedy, gdy w interpunkcji oznacza ona powrót do
+	// wielkich liter (pomiar 2026-11-29, docs/adr/0006-pdf417.md), i dalszy tekst czyta w złym podtrybie.
+	stAlphaAfterPunct = stNumeric + 45
+	numStates         = stAlphaAfterPunct + 1
 )
+
+// finalOrder to kolejność, w której wybieramy stan końcowy.
+var finalOrder = func() []int {
+	order := []int{stText, stAlphaAfterPunct}
+	for s := stText + 1; s < stAlphaAfterPunct; s++ {
+		order = append(order, s)
+	}
+	return order
+}()
+
+// textState rozkłada stan trybu tekstowego na podtryb i parzystość.
+func textState(st int) (sub, parity int, ok bool) {
+	switch {
+	case st < stByte:
+		return st / 2, st % 2, true
+	case st == stAlphaAfterPunct:
+		return subAlpha, 0, true
+	}
+	return 0, 0, false
+}
 
 // Rodzaje kroków planu.
 const (
@@ -135,14 +160,18 @@ func plan(data []byte) []int {
 				if c == infinite {
 					continue
 				}
+				sub, parity, isText := textState(from)
 				switch {
-				case from < stByte:
-					sub, parity := from/2, from%2
+				case isText:
 					for to := 0; to < 4; to++ {
 						l := textLatch[sub][to]
 						switch len(l) {
 						case 1:
-							changed = relax(i, stText+2*to+1-parity, c+1, step{prev: uint8(from), op: opValue, a: uint8(l[0])}) || changed
+							target := stText + 2*to + 1 - parity
+							if sub == subPunct && to == subAlpha && parity == 1 {
+								target = stAlphaAfterPunct
+							}
+							changed = relax(i, target, c+1, step{prev: uint8(from), op: opValue, a: uint8(l[0])}) || changed
 						case 2:
 							changed = relax(i, stText+2*to+parity, c+2, step{prev: uint8(from), op: opValues, a: uint8(l[0]), b: uint8(l[1])}) || changed
 						}
@@ -169,20 +198,21 @@ func plan(data []byte) []int {
 			if c == infinite {
 				continue
 			}
+			sub, parity, isText := textState(from)
 			switch {
-			case from < stByte:
-				sub, parity := from/2, from%2
+			case isText:
+				same := stText + 2*sub + parity // ten sam podtryb i parzystość, ale ostatnia wartość to już nie 29
 				if v := textValue[sub][ch]; v >= 0 {
-					relax(i+1, from^1, c+1, step{prev: uint8(from), op: opValue, a: uint8(v), consumed: true})
+					relax(i+1, same^1, c+1, step{prev: uint8(from), op: opValue, a: uint8(v), consumed: true})
 				}
 				if v := textValue[subPunct][ch]; v >= 0 && sub != subPunct {
-					relax(i+1, from, c+2, step{prev: uint8(from), op: opValues, a: valuePS, b: uint8(v), consumed: true})
+					relax(i+1, same, c+2, step{prev: uint8(from), op: opValues, a: valuePS, b: uint8(v), consumed: true})
 				}
 				if v := textValue[subAlpha][ch]; v >= 0 && sub == subLower {
-					relax(i+1, from, c+2, step{prev: uint8(from), op: opValues, a: valueAS, b: uint8(v), consumed: true})
+					relax(i+1, same, c+2, step{prev: uint8(from), op: opValues, a: valueAS, b: uint8(v), consumed: true})
 				}
-				if parity == 0 {
-					relax(i+1, from, c+4, step{prev: uint8(from), op: opShiftByte, a: ch, consumed: true})
+				if parity == 0 && from != stAlphaAfterPunct {
+					relax(i+1, same, c+4, step{prev: uint8(from), op: opShiftByte, a: ch, consumed: true})
 				}
 			case from < stNumeric:
 				k := from - stByte
@@ -208,8 +238,9 @@ func plan(data []byte) []int {
 		}
 	}
 	// Koniec: tryb tekstowy musi mieć parzystą liczbę wartości (zmiana podtrybu służy za wypełnienie).
+	// Przy równym koszcie wygrywa stan o najniższym numerze; stAlphaAfterPunct liczy się jak wielkie litery.
 	best := -1
-	for s := 0; s < numStates; s++ {
+	for _, s := range finalOrder {
 		if s < stByte && s%2 == 1 {
 			continue
 		}

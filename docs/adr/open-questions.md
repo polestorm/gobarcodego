@@ -19,6 +19,9 @@
    - ISO/IEC 15438 (PDF417, też płatna): tablica wzorców słów kodowych z pomiaru (`internal/pdf417table`)
      do porównania z tablicą normy; reguła dopełniania niepełnej pary w trybie tekstowym; domyślna
      interpretacja bajtów bez ECI.
+     Drugi punkt (2026-11-29): czy wartość 29 w podtrybie interpunkcji, stojąca jako ostatnia wartość przed
+     słowem 913, przełącza podtryb na wielkie litery (tak czyta zxing-cpp), czy jest pomijana (tak czyta
+     pdf417decoder); koder tej konstrukcji nie używa (`0006-pdf417.md`).
 2. **Podział z modułem UDI odbiorcy.** Rekomendacja: `gs1` tu zawiera tylko składnię (tabela AI, FNC1, cyfry kontrolne);
    znaczenie danych UDI, wymagane AI i formaty dat po stronie odbiorcy.
    Stan 2026-11-27: `gs1` zrobiony według tej rekomendacji (ADR 0005); czeka na potwierdzenie właściciela.
@@ -75,3 +78,6 @@
    wirtualnego; instalacja nie została wykonana, bo wymaga zgody właściciela. Rekomendacja: zgoda na instalację w `tools/compare/.venv`
    (poza gitem) i dopisanie do metodologii; alternatywa: uznać dla PDF417 jeden dekoder zewnętrzny plus
    `internal/verify` i zapisać to jako odstępstwo od K1 w ADR 0001.
+   **Odpowiedź właściciela (2026-11-29):** (a) tak, tablica z pomiaru przyjęta; (b) tak, zgoda na instalację
+   `pdf417decoder` w `tools/compare/.venv`. Zrobione tego dnia: pakiet jest drugim dekoderem PDF417
+   w `tools/compare` (`../methodology.md`, `0006-pdf417.md`).

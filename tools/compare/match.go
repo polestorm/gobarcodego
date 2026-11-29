@@ -9,15 +9,18 @@ import (
 	"github.com/polestorm/gobarcodego/internal/gen"
 )
 
+// pdf417Second to drugi dekoder PDF417: "pdf417decoder" albo "verify" (opcja -pdf417-second).
+var pdf417Second = "pdf417decoder"
+
 // decodersFor zwraca dwa niezależne dekodery wymagane przez K1 dla symboliki.
 func decodersFor(sym gen.Symbology) [2]string {
 	if sym == gen.DataMatrix {
 		return [2]string{"zxing", "dmtx"}
 	}
 	if sym == gen.PDF417 {
-		// Drugiego niezależnego dekodera PDF417 jeszcze nie ma (pytanie 9 w docs/adr/open-questions.md):
-		// obok zxing-cpp czyta własny dekoder idealnej macierzy, co nie spełnia K1.
-		return [2]string{"zxing", "verify"}
+		// Drugi dekoder zewnętrzny to pakiet pdf417decoder (decyzja właściciela z 2026-11-29, pytanie 9);
+		// "verify" to własny dekoder macierzy, który K1 nie spełnia.
+		return [2]string{"zxing", pdf417Second}
 	}
 	return [2]string{"zxing", "zbar"}
 }

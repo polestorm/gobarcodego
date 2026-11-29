@@ -61,7 +61,9 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   właściciela z 2026-11-28: `gs1` tylko składnia, HRI tylko jako napis, **PDF417 wchodzi do v1 (etap 9)**, tabela
   wymiarów symboli GS1 w v1 (etap 10); etap 9 zrobiony 2026-11-28 (`pdf417`,
   tablica wzorców z pomiaru: `internal/pdf417table`, `internal/pdf417tab`, dekoder w `internal/verify`,
-  `docs/adr/0006-pdf417.md`); czekają: pytanie 9 (drugi dekoder PDF417, potwierdzenie tablicy z pomiaru),
+  `docs/adr/0006-pdf417.md`); pytanie 9 rozstrzygnięte 2026-11-29 (tablica z pomiaru przyjęta; drugi dekoder PDF417 to pakiet
+  `pdf417decoder` w `tools/compare/.venv`, wołany przez `tools/compare/pdf417decode.py`; koder omija
+  konstrukcję, którą ten dekoder czyta inaczej niż zxing-cpp: PDF-014, ADR 0006); czekają:
   kampania fuzzingu 24 h w kolejce Synology (`~/fuzz/gobarcodego/9fae831`, zlecona 2026-11-29, obejmuje
   cel `pdf417`; kampania `154a1f0` przepadła przy restarcie NAS-u 2026-11-28 i nie ruszyła), pełny pomiar
   PDF417 na 100 000 próbek; etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli

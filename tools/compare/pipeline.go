@@ -157,6 +157,8 @@ func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir
 				})
 			} else if second == "verify" {
 				others[i] = verifyRead(p, scale)
+			} else if second == "pdf417decoder" {
+				others[i] = pdf417DecoderRead(p)
 			} else {
 				others[i] = zbarRead(sym, p)
 			}

@@ -23,5 +23,5 @@ wynik potwierdza zarazem nasze liczenie słów korekcji i wskaźników wierszy.
 `go run ./internal/pdf417table` (z katalogu głównego) wytwarza z pliku `internal/pdf417tab/table_gen.go`; test
 `TestGeneratedTableIsCurrent` sprawdza budowę wzorców i zgodność wytworzonego pliku.
 
-Decyzja i jej uzasadnienie: `docs/adr/0006-pdf417.md`; do potwierdzenia przez właściciela (pytanie 9 w
+Decyzja i jej uzasadnienie: `docs/adr/0006-pdf417.md`; przyjęta przez właściciela 2026-11-29 (pytanie 9 w
 `docs/adr/open-questions.md`).

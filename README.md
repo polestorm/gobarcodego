@@ -4,7 +4,7 @@ Generates barcodes in pure Go and writes them as SVG or PNG: QR Code, Data Matri
 GS1 DataMatrix, GS1 QR, EAN-13, EAN-8, UPC-A, ITF-14 and PDF417. No cgo, no dependencies outside the Go standard library.
 
 Status: in development. All symbologies, package gs1 and SVG/PNG output work; the 24-hour fuzzing run
-and the print test are still to come; PDF417 is new and has been measured with one external decoder so far. Measurements: [docs/testing.md](docs/testing.md), method in
+and the print test are still to come; PDF417 is new: its full 100 000-sample read measurement is still to come. Measurements: [docs/testing.md](docs/testing.md), method in
 [docs/methodology.md](docs/methodology.md), raw results in [docs/measurements](docs/measurements).
 
 API:

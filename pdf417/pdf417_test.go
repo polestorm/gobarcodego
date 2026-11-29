@@ -276,15 +276,20 @@ func bruteCost(data []byte) int {
 	}
 	// reach(sub) to podtryby osiągalne najwyżej trzema pojedynczymi wartościami zmiany podtrybu, z kosztem.
 	single := [4][]int{{1, 2}, {2}, {0, 1, 3}, {0}}
-	type hop struct{ sub, cost int }
+	// afterPunct: ostatnią wartością było przejście z interpunkcji do wielkich liter (29); po nim, na granicy
+	// słowa, koder nie używa słowa 913 (PDF-014).
+	type hop struct {
+		sub, cost  int
+		afterPunct bool
+	}
 	reach := func(sub int) []hop {
-		list := []hop{{sub, 0}}
+		list := []hop{{sub, 0, false}}
 		for from := 0; from < len(list); from++ {
 			if list[from].cost == 3 {
 				continue
 			}
 			for _, to := range single[list[from].sub] {
-				list = append(list, hop{to, list[from].cost + 1})
+				list = append(list, hop{to, list[from].cost + 1, list[from].sub == 3 && to == 0})
 			}
 		}
 		return list
@@ -313,7 +318,9 @@ func bruteCost(data []byte) int {
 				best = min(best, text(i+1, h.sub, v+2)) // przełączenie na jeden znak
 			}
 			if v%2 == 0 {
-				best = min(best, v+4+text(i+1, h.sub, 0)) // 913 i bajt
+				if !h.afterPunct {
+					best = min(best, v+4+text(i+1, h.sub, 0)) // 913 i bajt
+				}
 				best = min(best, v+other(i))
 			}
 		}
@@ -514,6 +521,80 @@ func BenchmarkEncode(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		if _, err := Encode(data, Options{}); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+// REQ: PDF-014
+func TestNoPunctLatchBeforeByteShift(t *testing.T) {
+	// offends zgłasza słowo 913 poprzedzone słowem tekstowym, którego druga wartość to 29 odczytana w podtrybie
+	// interpunkcji (powrót do wielkich liter). Podtryb śledzimy tu osobno, bez tablic kodera.
+	offends := func(words []int) bool {
+		const alpha, lower, mixed, punct = 0, 1, 2, 3
+		sub, shifted, text := alpha, false, true
+		lastPunctLatch := false
+		for i := 0; i < len(words); i++ {
+			w := words[i]
+			switch {
+			case w == 913:
+				if lastPunctLatch {
+					return true
+				}
+				i++
+			case w == 900:
+				sub, shifted, text = alpha, false, true
+			case w >= 900:
+				text = false
+			case text:
+				for _, v := range [2]int{w / 30, w % 30} {
+					lastPunctLatch = false
+					if shifted {
+						shifted = false
+						continue
+					}
+					switch {
+					case sub == punct && v == 29:
+						sub, lastPunctLatch = alpha, true
+					case sub != punct && v == 29, sub == lower && v == 27:
+						shifted = true
+					case (sub == alpha || sub == mixed) && v == 27:
+						sub = lower
+					case (sub == alpha || sub == lower) && v == 28:
+						sub = mixed
+					case sub == mixed && v == 28:
+						sub = alpha
+					case sub == mixed && v == 25:
+						sub = punct
+					}
+				}
+				continue
+			}
+			lastPunctLatch = false
+		}
+		return false
+	}
+	if !offends([]int{28*30 + 25, 29, 913, 112, 1}) || offends([]int{28*30 + 25, 1, 913, 112, 1}) || offends([]int{29, 913, 112, 1}) {
+		t.Fatal("the check itself is wrong")
+	}
+	// Dane, dla których najkrótszy zapis bez tej reguły kończy interpunkcję wartością 29 tuż przed bajtem.
+	for _, data := range []string{";;;;;\xE9AB", "n(3\",?$pRA6", ";<>@[\xE9A"} {
+		if words := plan([]byte(data)); offends(words) {
+			t.Errorf("%q: codewords %v latch from punctuation right before a byte shift", data, words)
+		}
+		r := mustEncode(t, data, Options{ECI: ECINone})
+		if got, err := verify.PDF417(r.symbol); err != nil || string(got.Data) != data {
+			t.Errorf("%q: read back %q, %v", data, got.Data, err)
+		}
+	}
+	rng := rand.New(rand.NewPCG(14, 417))
+	alphabet := []byte(";<>?A\xE9a1 ")
+	for i := 0; i < 20000; i++ {
+		data := make([]byte, 1+rng.IntN(14))
+		for j := range data {
+			data[j] = alphabet[rng.IntN(len(alphabet))]
+		}
+		if words := plan(data); offends(words) {
+			t.Fatalf("%q: codewords %v latch from punctuation right before a byte shift", data, words)
 		}
 	}
 }

@@ -60,11 +60,17 @@ func TestCandidateLinear(t *testing.T) {
 	}
 }
 
-// TestCandidatePDF417: mała próbka odczytu i sprawności PDF417. Odczyt: zxing-cpp i własny dekoder macierzy.
+// TestCandidatePDF417: mała próbka odczytu i sprawności PDF417. Odczyt: zxing-cpp i pakiet pdf417decoder, a gdy
+// środowiska wirtualnego z pakietem nie ma, własny dekoder macierzy.
 // Sprawność: własny dekoder czyta przy okazji każdy symbol kodera odniesienia, czyli potwierdza budowę symbolu
 // i tablicę wzorców w drugą stronę.
 func TestCandidatePDF417(t *testing.T) {
 	needPrograms(t)
+	if v, _ := versions(); v[pdf417Python] == "" {
+		t.Log("pdf417decoder is not installed; the second decoder is the module's own")
+		defer func(old string) { pdf417Second = old }(pdf417Second)
+		pdf417Second = "verify"
+	}
 	dir := t.TempDir()
 	r := measureRead(encoderByName(candidateName), gen.PDF417, 4, 140, 4, dir, nil)
 	if !r.ok() || r.Encoded < 100 {

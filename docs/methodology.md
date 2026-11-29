@@ -8,7 +8,7 @@ the raw result of every run quoted in the documentation is in `docs/measurements
 
 | Measure | Question | Programs involved |
 |---|---|---|
-| Read rate | Is every generated symbol decoded to exactly the input data by two independent decoders? | zxing-cpp and zbar (QR, linear); zxing-cpp and libdmtx (Data Matrix); zxing-cpp only for PDF417 (see below) |
+| Read rate | Is every generated symbol decoded to exactly the input data by two independent decoders? | zxing-cpp and zbar (QR, linear); zxing-cpp and libdmtx (Data Matrix); zxing-cpp and pdf417decoder (PDF417) |
 | Size | Is the QR version, or the Data Matrix size, no larger than that of the best reference encoder? | libqrencode, zxing-cpp (ZXingWriter), libdmtx (dmtxwrite) |
 | Read rate through PDF | The same as the read rate, but the symbol is written as SVG, placed in an HTML page, converted to PDF by gopdfgo and rasterised at 300 dpi | gopdfgo, Poppler (pdftoppm), the decoders above |
 
@@ -24,14 +24,19 @@ The measurements in `docs/testing.md` used the Homebrew packages on macOS (arm64
 | zbarimg | zbar 0.23.95 | `zbar` |
 | dmtxread, dmtxwrite | dmtx-utils 0.7.5 with libdmtx 0.7.8 | `dmtx-utils` |
 | qrencode | libqrencode 4.1.1 | `qrencode` |
+| pdf417decoder | 1.0.8, with Python 3.9.6, opencv-python 5.1.0, numpy 2.0.2, Pillow 11.3.0 | PyPI, in a virtual environment (below) |
 | pdftoppm | Poppler 26.10.0 | `poppler` |
 | gopdfgo | commit `5de1cdb` (v0.1.1), built with `go build ./cmd/gopdfgo` | https://github.com/polestorm/gopdfgo |
 
 ```
 brew install zxing-cpp zbar dmtx-utils qrencode poppler
 cd tools/compare
+python3 -m venv .venv && .venv/bin/pip install pdf417decoder==1.0.8 pillow   # second PDF417 decoder
 go run . tools          # lists the programs found and their versions; each report records them too
 ```
+
+The virtual environment is optional: without it every measurement except the PDF417 read rate runs, and
+`-pdf417-second verify` replaces the package with the module's own matrix decoder (which is not independent).
 
 ## Input data
 
@@ -132,9 +137,11 @@ gobarcodego and for ZXingWriter (`ecLevel=<level>`). Samples are encoded without
 ZXingWriter silently adds columns when the data does not fit the requested number, while gobarcodego refuses.
 ZXingWriter always starts the data with an ECI header (two codewords), which counts towards its size.
 
-PDF417 has one external decoder among the reference programs (zxing-cpp; zbar 0.23.95 does not read PDF417).
-The read measurement therefore pairs it with the module's own decoder of the ideal matrix, which is not an
-independent decoder; the report names the pair as `zxing` and `verify`.
+zbar 0.23.95 does not read PDF417, so the second decoder is the Python package pdf417decoder, called through
+`tools/compare/pdf417decode.py` once per image. The script converts the image to RGB first (the package finds
+nothing in a paletted PNG) and prints the bytes of the first symbol. Reports up to 2026-11-29
+(`pdf417-7da738e`, `pdf-read-pdf417-1000.json`) were made before the package was added and pair zxing-cpp
+with the module's own decoder of the ideal matrix, named `verify`, which is not an independent decoder.
 
 The table of codeword patterns used by the encoder was itself established with the tool
 (`go run . pdf417table`, see `internal/pdf417table/README.md`).

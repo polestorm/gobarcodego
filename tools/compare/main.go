@@ -61,7 +61,11 @@ func main() {
 	index := fs.Int("index", -1, "gen, png: only the sample with this index")
 	fs.StringVar(&gopdfgoPath, "gopdfgo", gopdfgoPath, "path to the gopdfgo program, for -candidate gobarcodego-pdf (default: $GOPDFGO)")
 	fs.StringVar(&gopdfgoFonts, "gopdfgo-fonts", gopdfgoFonts, "font directory for gopdfgo (default: $GOPDFGO_FONTS)")
+	fs.StringVar(&pdf417Second, "pdf417-second", pdf417Second, "second PDF417 decoder: pdf417decoder (external, needs tools/compare/.venv) or verify (the module's own matrix decoder, not independent)")
 	fs.Parse(os.Args[2:])
+	if pdf417Second != "pdf417decoder" && pdf417Second != "verify" {
+		fatal(fmt.Errorf("unknown -pdf417-second %q", pdf417Second))
+	}
 
 	syms, err := parseSymbologies(*symFlag)
 	if err != nil {
@@ -167,6 +171,11 @@ func measure(cmd string, syms []gen.Symbology, candName string, seed uint64, n, 
 	progs, err := versions()
 	if err != nil {
 		fatal(err)
+	}
+	for _, sym := range syms {
+		if cmd == "read" && sym == gen.PDF417 && pdf417Second == "pdf417decoder" && progs[pdf417Python] == "" {
+			fatal(fmt.Errorf("the second PDF417 decoder is missing: python3 -m venv .venv && .venv/bin/pip install pdf417decoder==1.0.8 pillow (in tools/compare), or use -pdf417-second verify"))
+		}
 	}
 	cand := encoderByName(candName)
 	if cand == nil {

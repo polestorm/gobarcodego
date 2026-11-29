@@ -121,7 +121,8 @@ func zxingRead(paths []string, format string) map[string]reading {
 }
 
 // verifyRead czyta obraz PDF417 własnym dekoderem idealnej macierzy (internal/verify). To nie jest dekoder
-// niezależny w rozumieniu K1; zastępuje drugi dekoder zewnętrzny, dopóki go nie ma.
+// niezależny w rozumieniu K1: służy do pomiaru sprawności (liczba słów danych) i zastępuje drugi dekoder
+// zewnętrzny, gdy pakietu pdf417decoder nie ma (opcja -pdf417-second verify).
 func verifyRead(path string, scale int) reading {
 	var got *verify.PDF417Result
 	sym, err := symbolFromPNG(path, scale)
@@ -144,6 +145,26 @@ func verifyRead(path string, scale int) reading {
 		}
 	}
 	return reading{Found: true, Bytes: got.Data, Version: strconv.Itoa(got.DataCodewords)}
+}
+
+// pdf417DecoderRead czyta obraz pakietem pdf417decoder przez skrypt pdf417decode.py.
+func pdf417DecoderRead(path string) reading {
+	out, stderr, err := run(decodeTimeout, nil, pdf417Python, "-I", pdf417Script, path)
+	if err != nil {
+		return reading{Err: err.Error() + ": " + firstLine(stderr)}
+	}
+	fields := strings.Split(strings.TrimSpace(string(out)), "\t")
+	if len(fields) < 2 || fields[0] != path {
+		return reading{Err: "unexpected output: " + firstLine(out)}
+	}
+	if fields[1] == "-" {
+		return reading{Err: strings.Join(fields[2:], " ")}
+	}
+	b, err := hex.DecodeString(fields[1])
+	if err != nil {
+		return reading{Err: "bad hex: " + err.Error()}
+	}
+	return reading{Found: true, Bytes: b}
 }
 
 // zbarSymbology to nazwa symboliki w ustawieniach zbar. UPC-A zbar zgłasza jako EAN-13.

@@ -20,7 +20,8 @@
 ## Czego nie robimy
 
 - nie czytamy, nie kopiujemy i nie przenosimy kodu koderów i dekoderów: zxing, zxing-cpp, libqrencode, libdmtx, zint,
-  zbar, boombuler/barcode, skip2/go-qrcode, yeqown/go-qrcode, makiuchi-d/gozxing, rsc.io/qr i ich portów;
+  zbar, pdf417decoder, boombuler/barcode, skip2/go-qrcode, yeqown/go-qrcode, makiuchi-d/gozxing, rsc.io/qr i ich
+  portów;
 - nie wczytujemy do kontekstu ani do repozytorium tekstów norm płatnych (ISO/IEC 18004, 16022, 15417, 15420, 16390, 15438).
 
 ## Co wolno

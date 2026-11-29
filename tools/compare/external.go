@@ -16,15 +16,25 @@ type program struct {
 	name    string   // nazwa pliku wykonywalnego
 	role    string   // do czego służy w pomiarze
 	version []string // argumenty, które wypisują wersję
+	// optional: brak programu nie przerywa pomiarów, które go nie używają
+	optional bool
 }
 
+// pdf417Python to interpreter środowiska wirtualnego z pakietem pdf417decoder (docs/methodology.md), względem
+// katalogu tools/compare; pdf417Script to nasz skrypt, który woła pakiet.
+const (
+	pdf417Python = ".venv/bin/python"
+	pdf417Script = "pdf417decode.py"
+)
+
 var programs = []program{
-	{"ZXingReader", "dekoder zxing-cpp (wszystkie symboliki); odczyt wersji i rozmiaru symbolu", []string{"-version"}},
-	{"ZXingWriter", "koder odniesienia zxing-cpp", []string{"-version"}},
-	{"zbarimg", "dekoder zbar (QR i symboliki 1D)", []string{"--version"}},
-	{"dmtxread", "dekoder libdmtx (Data Matrix)", []string{"--version"}},
-	{"dmtxwrite", "koder odniesienia libdmtx (Data Matrix)", []string{"--version"}},
-	{"qrencode", "koder odniesienia libqrencode (QR)", []string{"--version"}},
+	{"ZXingReader", "dekoder zxing-cpp (wszystkie symboliki); odczyt wersji i rozmiaru symbolu", []string{"-version"}, false},
+	{"ZXingWriter", "koder odniesienia zxing-cpp", []string{"-version"}, false},
+	{"zbarimg", "dekoder zbar (QR i symboliki 1D)", []string{"--version"}, false},
+	{"dmtxread", "dekoder libdmtx (Data Matrix)", []string{"--version"}, false},
+	{"dmtxwrite", "koder odniesienia libdmtx (Data Matrix)", []string{"--version"}, false},
+	{"qrencode", "koder odniesienia libqrencode (QR)", []string{"--version"}, false},
+	{pdf417Python, "dekoder pdf417decoder (PDF417), pakiet Pythona w środowisku wirtualnym", []string{"-I", pdf417Script, "-version"}, true},
 }
 
 // versions zwraca wersję każdego programu odniesienia (pierwsze wiersze jego wyjścia) albo błąd z listą brakujących.
@@ -33,7 +43,9 @@ func versions() (map[string]string, error) {
 	var missing []string
 	for _, p := range programs {
 		if _, err := exec.LookPath(p.name); err != nil {
-			missing = append(missing, p.name)
+			if !p.optional {
+				missing = append(missing, p.name)
+			}
 			continue
 		}
 		b, _ := exec.Command(p.name, p.version...).CombinedOutput()
