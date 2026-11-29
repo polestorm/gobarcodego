@@ -128,7 +128,8 @@ x, dots, ok := spec.FitX(300)                                // a whole number o
 ```
 
 Every encoder returns a `*barcode.Symbol`: a grid of dark and light modules with the quiet zone its symbology
-requires. A linear symbol is a grid too, and carries its human-readable text in `Symbol.Text`. Errors are
+requires. A linear symbol stores its bars once (one row, with the bar height in `Symbol.RowHeight`) and carries
+its human-readable text in `Symbol.Text`; `Symbol.Dark(x, y)` reads any symbol module by module. Errors are
 `*barcode.Error` values with one of three stable codes, `too-large`, `invalid-option` and `invalid-data`, so a
 caller can tell "the data does not fit" from a mistake without parsing a message.
 

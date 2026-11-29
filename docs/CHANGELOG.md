@@ -7,7 +7,9 @@ Versions follow semantic versioning. In 0.x the API may grow; an incompatible ch
 
 First release. Stages 0 to 10 of the plan (`docs/roadmap.md`).
 
-- Encoders, each returning a `*barcode.Symbol` (a grid of modules with the quiet zone the symbology requires):
+- Encoders, each returning a `*barcode.Symbol` (a grid of modules with the quiet zone the symbology requires;
+  rows that repeat are stored once, with their height in `RowHeight`: the bars of a linear symbol, the rows of
+  PDF417):
   - `qr`: QR Code Model 2, versions 1 to 40, levels L, M, Q, H; numeric, alphanumeric, byte and kanji modes
     with the segmentation that gives the fewest bits; ECI; GS1 (FNC1 in first position); forced version and mask.
   - `datamatrix`: Data Matrix ECC 200, all 24 square and 6 rectangular sizes; ASCII, C40, Text, X12, EDIFACT

@@ -64,8 +64,14 @@ func code128Values(data []byte, gs1 bool) ([]byte, error) {
 		set  int8
 		step int8 // 0: zmiana zestawu w tej samej pozycji; 1 albo 2: liczba zużytych bajtów
 	}
-	cost := make([][3]int, n+1)
-	from := make([][3]back, n+1)
+	// Krótkie dane (większość etykiet) mieszczą tablice na stosie.
+	const short = 48
+	var costBuf [short + 1][3]int
+	var fromBuf [short + 1][3]back
+	cost, from := costBuf[:], fromBuf[:]
+	if n > short {
+		cost, from = make([][3]int, n+1), make([][3]back, n+1)
+	}
 	for i := 1; i <= n; i++ {
 		cost[i] = [3]int{inf, inf, inf}
 	}
@@ -116,7 +122,8 @@ func code128Values(data []byte, gs1 bool) ([]byte, error) {
 	// Odtworzenie kroków od końca: zmiana zestawu (step 0) albo zapis jednego lub dwóch bajtów w zestawie set.
 	// Zestaw, na którym kończy się cofanie, wybiera znak startu.
 	type stepAt struct{ pos, set, step int }
-	var steps []stepAt
+	var stepBuf [2*short + 2]stepAt
+	steps := stepBuf[:0]
 	start := end
 	for i := n; i > 0; {
 		b := from[i][start]

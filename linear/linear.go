@@ -45,16 +45,25 @@ func (b bars) add(dark bool, widths ...int) bars {
 	return b
 }
 
-// symbol powiela wiersz do zadanej wysokości. bearer > 0 dodaje nad i pod kreskami pełne ciemne wiersze.
+// symbol składa symbol z jednego wiersza kresek: wiersz jest zapisany raz, a wysokość kresek niesie RowHeight
+// (ADR 0008). bearer > 0 dodaje nad i pod kreskami pełne ciemne wiersze; wtedy wiersz zapisu ma wysokość
+// największego wspólnego dzielnika grubości ramki i wysokości kresek, więc ramka i kreski to całe wiersze.
 func symbol(row bars, height, bearer, quietLeft, quietRight int, text string) *barcode.Symbol {
 	w := len(row)
 	sym := &barcode.Symbol{
-		Width: w, Height: height + 2*bearer, Modules: make([]bool, w*(height+2*bearer)),
+		Width: w, Height: height + 2*bearer, RowHeight: height, Modules: row,
 		QuietLeft: quietLeft, QuietRight: quietRight, Text: text,
 	}
-	for y := 0; y < sym.Height; y++ {
+	if bearer == 0 {
+		return sym
+	}
+	unit := gcd(bearer, height)
+	sym.RowHeight = unit
+	top, mid := bearer/unit, height/unit
+	sym.Modules = make([]bool, w*(mid+2*top))
+	for y := 0; y < mid+2*top; y++ {
 		line := sym.Modules[y*w : (y+1)*w]
-		if y < bearer || y >= bearer+height {
+		if y < top || y >= top+mid {
 			for x := range line {
 				line[x] = true
 			}
@@ -63,6 +72,13 @@ func symbol(row bars, height, bearer, quietLeft, quietRight int, text string) *b
 		}
 	}
 	return sym
+}
+
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
 }
 
 // digits sprawdza cyfry i cyfrę kontrolną: data ma n − 1 cyfr (koder dopisuje kontrolną) albo n cyfr (koder
@@ -117,7 +133,7 @@ var eanL = [10][4]int{
 var eanParity = [10]uint8{0b000000, 0b001011, 0b001101, 0b001110, 0b010011, 0b011001, 0b011100, 0b010101, 0b010110, 0b011010}
 
 func eanRow(left, right []byte, parity uint8) bars {
-	row := bars{}.add(true, 1, 1, 1)
+	row := make(bars, 0, 11+7*(len(left)+len(right))).add(true, 1, 1, 1)
 	for i, d := range left {
 		w := eanL[d]
 		if parity>>(len(left)-1-i)&1 != 0 {
@@ -199,7 +215,8 @@ func ITF14(data []byte, opt Options) (*barcode.Symbol, error) {
 	if err != nil {
 		return nil, err
 	}
-	row := bars{}.add(true, 1, 1, 1, 1)
+	// 4 moduły startu, 7 par po 18 modułów, 5 modułów stopu.
+	row := make(bars, 0, 4+7*18+5).add(true, 1, 1, 1, 1)
 	for i := 0; i < 14; i += 2 {
 		for e := 4; e >= 0; e-- {
 			for k, digit := range d[i : i+2] {

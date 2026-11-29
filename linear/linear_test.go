@@ -376,6 +376,33 @@ func decode(sym gen.Symbology, s *barcode.Symbol) ([]byte, error) {
 	return res.Data, nil
 }
 
+// TestBearerRows: ramka ITF-14 i kreski to całe wiersze zapisu o wysokości równej największemu wspólnemu
+// dzielnikowi grubości ramki i wysokości kresek.
+//
+// REQ: LIN-010
+func TestBearerRows(t *testing.T) {
+	data := []byte("1540014128876")
+	for _, c := range []struct{ height, rowHeight, rows int }{{0, 2, 18}, {32, 2, 18}, {33, 1, 37}, {1, 1, 5}, {2, 2, 3}} {
+		sym, err := ITF14(data, Options{Height: c.height})
+		if err != nil {
+			t.Fatal(err)
+		}
+		bars := max(c.height, 0)
+		if bars == 0 {
+			bars = 32
+		}
+		if sym.Height != bars+2*itfBearer || sym.RowHeight != c.rowHeight || sym.Rows() != c.rows || len(sym.Modules) != sym.Width*c.rows {
+			t.Errorf("height %d: %d modules high, %d row(s) of height %d", c.height, sym.Height, sym.Rows(), sym.RowHeight)
+		}
+		for y := 0; y < sym.Height; y++ {
+			frame := y < itfBearer || y >= sym.Height-itfBearer
+			if got := strings.Count(rowString(sym, y), "1") == sym.Width; got != frame {
+				t.Errorf("height %d: row %d is a full dark row: %v, want %v", c.height, y, got, frame)
+			}
+		}
+	}
+}
+
 // REQ: LIN-010
 func TestHeightAndText(t *testing.T) {
 	defaults := map[gen.Symbology]int{gen.Code128: 64, gen.GS1128: 64, gen.EAN13: 69, gen.EAN8: 55, gen.UPCA: 69, gen.ITF14: 32 + 2*itfBearer}
@@ -396,6 +423,13 @@ func TestHeightAndText(t *testing.T) {
 			if rowString(low, y) != rowString(low, 0) {
 				t.Errorf("%s: row %d differs", sym, y)
 			}
+		}
+		// Kreski są zapisane raz, a ich wysokość niesie RowHeight (ADR 0008).
+		if low.RowHeight != 7 || low.Rows() != 1 || len(low.Modules) != low.Width {
+			t.Errorf("%s: height 7 is stored as %d row(s) of height %d in %d modules", sym, low.Rows(), low.RowHeight, len(low.Modules))
+		}
+		if sym != gen.ITF14 && (def.Rows() != 1 || def.RowHeight != def.Height || len(def.Modules) != def.Width) {
+			t.Errorf("%s: default symbol is stored as %d row(s) of height %d", sym, def.Rows(), def.RowHeight)
 		}
 		switch sym {
 		case gen.GS1128:

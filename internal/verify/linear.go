@@ -24,7 +24,7 @@ type LinearResult struct {
 // ma wymaganą szerokość.
 func runs(sym *barcode.Symbol, quietLeft, quietRight int) (widths []int, bearer int, err error) {
 	w, h := sym.Width, sym.Height
-	if w < 1 || h < 1 || len(sym.Modules) != w*h {
+	if w < 1 || h < 1 || len(sym.Modules) != w*sym.Rows() || h != sym.Rows()*max(sym.RowHeight, 1) {
 		return nil, 0, errors.New("verify: symbol has no modules")
 	}
 	if sym.QuietLeft < quietLeft || sym.QuietRight < quietRight {
@@ -32,7 +32,7 @@ func runs(sym *barcode.Symbol, quietLeft, quietRight int) (widths []int, bearer 
 	}
 	full := func(y int) bool {
 		for x := 0; x < w; x++ {
-			if !sym.Modules[y*w+x] {
+			if !sym.Dark(x, y) {
 				return false
 			}
 		}
@@ -41,10 +41,13 @@ func runs(sym *barcode.Symbol, quietLeft, quietRight int) (widths []int, bearer 
 	for bearer < h/2 && full(bearer) && full(h-1-bearer) {
 		bearer++
 	}
-	row := sym.Modules[bearer*w : (bearer+1)*w]
+	row := make([]bool, w)
+	for x := range row {
+		row[x] = sym.Dark(x, bearer)
+	}
 	for y := bearer; y < h-bearer; y++ {
 		for x := 0; x < w; x++ {
-			if sym.Modules[y*w+x] != row[x] {
+			if sym.Dark(x, y) != row[x] {
 				return nil, 0, fmt.Errorf("verify: row %d differs from the first row of bars", y)
 			}
 		}

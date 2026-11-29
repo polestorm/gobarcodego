@@ -10,7 +10,8 @@ norma zostawia wyborowi albo które zależą od sposobu druku.
 
 ## Decyzja
 
-1. **Symbol 1D to ta sama siatka modułów.** Każdy wiersz niesie te same kreski, a liczba wierszy to wysokość
+1. **Symbol 1D to ta sama siatka modułów** (zapis siatki zmieniony 2026-11-29: kreski są zapisane raz,
+   ADR 0008; zapis SVG i PNG pozostał ten sam co do bajta). Każdy wiersz niesie te same kreski, a liczba wierszy to wysokość
    kresek w modułach. `render` (SVG i PNG) działa bez zmian: łączenie modułów w prostokąty daje jeden prostokąt
    na kreskę. `barcode.Symbol` dostał pole `Text` (HRI); rysowanie tekstu należy do wywołującego (pytanie 3).
 2. **Wysokość** jest opcją w modułach (`linear.Options.Height`); wartości domyślne wynikają z wymiarów nominalnych

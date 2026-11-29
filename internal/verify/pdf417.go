@@ -43,7 +43,8 @@ func PDF417(sym *barcode.Symbol) (*PDF417Result, error) {
 		return nil, fmt.Errorf("pdf417: quiet zone %d/%d/%d/%d, want at least 2 modules on every side", sym.QuietLeft, sym.QuietRight, sym.QuietTop, sym.QuietBottom)
 	}
 	cols := (sym.Width - 69) / 17
-	if cols < 1 || cols > pdf417tab.MaxColumns || sym.Width != 17*cols+69 || len(sym.Modules) != sym.Width*sym.Height {
+	if cols < 1 || cols > pdf417tab.MaxColumns || sym.Width != 17*cols+69 || len(sym.Modules) != sym.Width*sym.Rows() ||
+		sym.Height != sym.Rows()*max(sym.RowHeight, 1) {
 		return nil, fmt.Errorf("pdf417: width %d is not a symbol of 1–30 columns", sym.Width)
 	}
 	// Wiersze symbolu: kolejne jednakowe wiersze modułów. Sąsiednie wiersze symbolu są z różnych klastrów,
@@ -70,7 +71,7 @@ func PDF417(sym *barcode.Symbol) (*PDF417Result, error) {
 			var v uint32
 			for i := 0; i < n; i++ {
 				v <<= 1
-				if sym.Modules[r*height*sym.Width+x+i] {
+				if sym.Dark(x+i, r*height) {
 					v |= 1
 				}
 			}
@@ -144,7 +145,7 @@ func PDF417(sym *barcode.Symbol) (*PDF417Result, error) {
 
 func sameRow(sym *barcode.Symbol, a, b int) bool {
 	for x := 0; x < sym.Width; x++ {
-		if sym.Modules[a*sym.Width+x] != sym.Modules[b*sym.Width+x] {
+		if sym.Dark(x, a) != sym.Dark(x, b) {
 			return false
 		}
 	}

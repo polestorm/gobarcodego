@@ -35,7 +35,7 @@ func SVG(sym *barcode.Symbol, opt Options) []byte {
 	}
 	w := sym.QuietLeft + sym.Width + sym.QuietRight
 	h := sym.QuietTop + sym.Height + sym.QuietBottom
-	b := make([]byte, 0, 256+sym.Width*sym.Height)
+	b := make([]byte, 0, 256+sym.Width*sym.Rows())
 	b = append(b, `<svg xmlns="http://www.w3.org/2000/svg" width="`...)
 	b = appendMM(b, float64(w)*mm)
 	b = append(b, `mm" height="`...)
@@ -62,21 +62,52 @@ func SVG(sym *barcode.Symbol, opt Options) []byte {
 	}
 	b = append(b, `" d="`...)
 	// Każdy nieużyty ciemny moduł zaczyna prostokąt: najpierw w prawo, potem w dół, dopóki cały pas jest ciemny
-	// i nieużyty. Prostokąty nie nachodzą na siebie, więc reguła wypełniania nie ma znaczenia.
-	used := make([]bool, sym.Width*sym.Height)
-	free := func(x, y int) bool { return sym.Modules[y*sym.Width+x] && !used[y*sym.Width+x] }
-	for y := 0; y < sym.Height; y++ {
-		for x := 0; x < sym.Width; x++ {
+	// i nieużyty. Prostokąty nie nachodzą na siebie, więc reguła wypełniania nie ma znaczenia. Szukanie idzie
+	// po zapisanych wierszach; wiersz zapisany raz, a wysoki na rh modułów, daje prostokąty rh razy wyższe,
+	// czyli te same, które dałaby pełna siatka.
+	rows, rh, width := sym.Rows(), max(sym.RowHeight, 1), sym.Width
+	rect := func(x, y, x1, y1 int) {
+		b = append(b, 'M')
+		b = strconv.AppendInt(b, int64(sym.QuietLeft+x), 10)
+		b = append(b, ' ')
+		b = strconv.AppendInt(b, int64(sym.QuietTop+y*rh), 10)
+		b = append(b, 'h')
+		b = strconv.AppendInt(b, int64(x1-x), 10)
+		b = append(b, 'v')
+		b = strconv.AppendInt(b, int64((y1-y)*rh), 10)
+		b = append(b, 'h')
+		b = strconv.AppendInt(b, int64(x-x1), 10)
+		b = append(b, 'z')
+	}
+	if rows == 1 {
+		// Jeden wiersz kresek: nie ma czego łączyć w pionie.
+		for x := 0; x < width; x++ {
+			if !sym.Modules[x] {
+				continue
+			}
+			x1 := x + 1
+			for x1 < width && sym.Modules[x1] {
+				x1++
+			}
+			rect(x, 0, x1, 1)
+			x = x1
+		}
+		return append(b, `"/></svg>`...)
+	}
+	used := make([]bool, width*rows)
+	free := func(x, y int) bool { return sym.Modules[y*width+x] && !used[y*width+x] }
+	for y := 0; y < rows; y++ {
+		for x := 0; x < width; x++ {
 			if !free(x, y) {
 				continue
 			}
 			x1 := x + 1
-			for x1 < sym.Width && free(x1, y) {
+			for x1 < width && free(x1, y) {
 				x1++
 			}
 			y1 := y + 1
 		down:
-			for y1 < sym.Height {
+			for y1 < rows {
 				for i := x; i < x1; i++ {
 					if !free(i, y1) {
 						break down
@@ -86,20 +117,10 @@ func SVG(sym *barcode.Symbol, opt Options) []byte {
 			}
 			for j := y; j < y1; j++ {
 				for i := x; i < x1; i++ {
-					used[j*sym.Width+i] = true
+					used[j*width+i] = true
 				}
 			}
-			b = append(b, 'M')
-			b = strconv.AppendInt(b, int64(sym.QuietLeft+x), 10)
-			b = append(b, ' ')
-			b = strconv.AppendInt(b, int64(sym.QuietTop+y), 10)
-			b = append(b, 'h')
-			b = strconv.AppendInt(b, int64(x1-x), 10)
-			b = append(b, 'v')
-			b = strconv.AppendInt(b, int64(y1-y), 10)
-			b = append(b, 'h')
-			b = strconv.AppendInt(b, int64(x-x1), 10)
-			b = append(b, 'z')
+			rect(x, y, x1, y1)
 			x = x1 - 1
 		}
 	}
@@ -137,13 +158,14 @@ func PNG(sym *barcode.Symbol, scale int) ([]byte, error) {
 	w := (sym.QuietLeft + sym.Width + sym.QuietRight) * scale
 	h := (sym.QuietTop + sym.Height + sym.QuietBottom) * scale
 	img := image.NewPaletted(image.Rect(0, 0, w, h), color.Palette{color.Gray{255}, color.Gray{0}})
-	for y := 0; y < sym.Height; y++ {
+	rh := max(sym.RowHeight, 1)
+	for y, rows := 0, sym.Rows(); y < rows; y++ {
 		for x := 0; x < sym.Width; x++ {
 			if !sym.Modules[y*sym.Width+x] {
 				continue
 			}
-			x0, y0 := (sym.QuietLeft+x)*scale, (sym.QuietTop+y)*scale
-			for dy := 0; dy < scale; dy++ {
+			x0, y0 := (sym.QuietLeft+x)*scale, (sym.QuietTop+y*rh)*scale
+			for dy := 0; dy < scale*rh; dy++ {
 				row := img.Pix[(y0+dy)*img.Stride+x0:]
 				for dx := 0; dx < scale; dx++ {
 					row[dx] = 1

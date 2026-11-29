@@ -307,10 +307,11 @@ func indicators(row, rows, cols, level int) (left, right int) {
 // r używa klastra 3 · (r mod 3).
 func build(words []int, rows, cols, level, height int) *barcode.Symbol {
 	width := 17*cols + 69
-	sym := barcode.New(width, rows*height, quietZone)
-	line := make([]bool, width)
+	// Każdy wiersz jest zapisany raz; jego wysokość niesie RowHeight (ADR 0008).
+	sym := barcode.New(width, rows, quietZone)
+	sym.Height, sym.RowHeight = rows*height, height
 	for r := 0; r < rows; r++ {
-		x := 0
+		x, line := 0, sym.Modules[r*width:(r+1)*width]
 		put := func(pattern uint32, n int) {
 			for i := n - 1; i >= 0; i-- {
 				line[x] = pattern>>i&1 != 0
@@ -326,9 +327,6 @@ func build(words []int, rows, cols, level, height int) *barcode.Symbol {
 		}
 		put(table[right], 17)
 		put(pdf417tab.Stop, 18)
-		for y := r * height; y < (r+1)*height; y++ {
-			copy(sym.Modules[y*width:], line)
-		}
 	}
 	return sym
 }

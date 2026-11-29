@@ -201,3 +201,61 @@ func TestDeterministic(t *testing.T) {
 		}
 	}
 }
+
+// expanded zwraca ten sam symbol z pełną siatką: każdy zapisany wiersz powtórzony RowHeight razy.
+func expanded(s *barcode.Symbol) *barcode.Symbol {
+	out := *s
+	out.RowHeight = 1
+	out.Modules = make([]bool, 0, s.Width*s.Height)
+	for y := 0; y < s.Height; y++ {
+		for x := 0; x < s.Width; x++ {
+			out.Modules = append(out.Modules, s.Dark(x, y))
+		}
+	}
+	return &out
+}
+
+// REQ: OUT-007
+func TestRowHeight(t *testing.T) {
+	one := &barcode.Symbol{Width: 6, Height: 5, RowHeight: 5, QuietLeft: 2, QuietRight: 3,
+		Modules: []bool{true, false, true, true, false, true}}
+	three := pattern()
+	three.Height, three.RowHeight = 12, 3
+	// Ramka nad i pod kreskami, jak w ITF-14: pełne wiersze i wiersz kresek o tej samej wysokości zapisu.
+	bearer := &barcode.Symbol{Width: 4, Height: 6, RowHeight: 2, QuietLeft: 1, QuietRight: 1, Modules: []bool{
+		true, true, true, true,
+		true, false, false, true,
+		true, true, true, true,
+	}}
+	for name, sym := range map[string]*barcode.Symbol{"one row": one, "three": three, "bearer": bearer} {
+		if got, want := sym.Rows(), len(sym.Modules)/sym.Width; got != want {
+			t.Errorf("%s: Rows() = %d, want %d", name, got, want)
+		}
+		full := expanded(sym)
+		if full.Rows() != sym.Height || len(full.Modules) != sym.Width*sym.Height {
+			t.Fatalf("%s: expanded symbol has %d rows", name, full.Rows())
+		}
+		for _, opt := range []render.Options{{}, {ModuleMM: 0.33, Background: color.White}} {
+			if a, b := render.SVG(sym, opt), render.SVG(full, opt); !bytes.Equal(a, b) {
+				t.Errorf("%s: SVG differs from the SVG of the full grid:\n%s\n%s", name, a, b)
+			}
+		}
+		for _, scale := range []int{1, 3} {
+			a, _ := render.PNG(sym, scale)
+			b, _ := render.PNG(full, scale)
+			if !bytes.Equal(a, b) {
+				t.Errorf("%s: PNG at scale %d differs from the PNG of the full grid", name, scale)
+			}
+		}
+	}
+	if one.Dark(0, 4) != true || one.Dark(1, 4) != false || one.Dark(0, 5) != false || one.Dark(-1, 0) != false {
+		t.Error("Dark does not take positions in modules")
+	}
+	if got := string(render.SVG(one, render.Options{})); !strings.Contains(got, `d="M2 0h1v5h-1zM4 0h2v5h-2zM7 0h1v5h-1z"`) {
+		t.Errorf("one row: %s", got)
+	}
+	// Symbol złożony ręcznie, bez RowHeight, jest pełną siatką.
+	if p := pattern(); p.Rows() != 4 || !p.Dark(0, 1) || p.Dark(0, 2) {
+		t.Error("zero RowHeight is not treated as 1")
+	}
+}

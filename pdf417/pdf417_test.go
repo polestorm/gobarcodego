@@ -103,7 +103,12 @@ func TestSymbolStructure(t *testing.T) {
 		}
 	}
 	// Każdy wiersz: start, słowa z klastra wiersza, stop; sprawdza to dekoder.
-	got := mustRead(t, mustEncode(t, strings.Repeat("row ", 40), Options{RowHeight: 5}).symbol)
+	tall := mustEncode(t, strings.Repeat("row ", 40), Options{RowHeight: 5}).symbol
+	got := mustRead(t, tall)
+	// Wiersz jest zapisany raz, a jego wysokość niesie RowHeight symbolu (ADR 0008).
+	if tall.RowHeight != 5 || tall.Rows() != got.Rows || tall.Height != 5*got.Rows || len(tall.Modules) != tall.Width*got.Rows {
+		t.Errorf("symbol %d modules high is stored as %d row(s) of height %d", tall.Height, tall.Rows(), tall.RowHeight)
+	}
 	if got.RowHeight != 5 || string(got.Data) != strings.Repeat("row ", 40) {
 		t.Fatalf("row height %d, data %q", got.RowHeight, got.Data)
 	}
