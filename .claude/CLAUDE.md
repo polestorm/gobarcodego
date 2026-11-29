@@ -64,7 +64,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   `docs/adr/0006-pdf417.md`); pytanie 9 rozstrzygnięte 2026-11-29 (tablica z pomiaru przyjęta; drugi dekoder PDF417 to pakiet
   `pdf417decoder` w `tools/compare/.venv`, wołany przez `tools/compare/pdf417decode.py`; koder omija
   konstrukcję, którą ten dekoder czyta inaczej niż zxing-cpp: PDF-014, ADR 0006); czekają:
-  kampania fuzzingu 24 h w kolejce Synology (`~/fuzz/gobarcodego/9fae831`, zlecona 2026-11-29, obejmuje
+  kampania fuzzingu 24 h w kolejce Synology (`~/fuzz/gobarcodego/8ba6c09`, zlecona 2026-11-29, obejmuje
   cel `pdf417`; kampania `154a1f0` przepadła przy restarcie NAS-u 2026-11-28 i nie ruszyła), pełny pomiar
   PDF417 na 100 000 próbek; etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
   przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;

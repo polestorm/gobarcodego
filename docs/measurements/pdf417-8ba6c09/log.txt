@@ -1,0 +1,4 @@
+pdf417     vs [zxing]: compared 8924 of 9000 (unsupported 0); smaller 2313, equal 6548, larger 63; not larger 99.29%; no reference 76, unreadable 0; 6m10s
+    vs references carrying the same bytes: compared 8861; smaller 2313, equal 6548, larger 0; not larger 100.00%
+    larger by class: binary 1 mixed 1 utf8 61
+pdf417     encoded 16768 of 18000 (unsupported 0, too large 1232, errors 0); read identically: zxing 16768, pdf417decoder 16768, both 16768; 0 size(s); 38m41s
