@@ -46,6 +46,9 @@ type readReport struct {
 	Levels       map[string]int `json:"levels,omitempty"`
 	FailureCount int            `json:"failureCount"`
 	Failures     []failure      `json:"failures,omitempty"`
+	// readVersion: numer próbki odczytanej identycznie przez oba dekodery → wersja albo rozmiar symbolu według
+	// zxing-cpp (pusty, gdy zxing-cpp go nie podaje). Do porównań między koderami, poza raportem.
+	readVersion map[int]string
 }
 
 func (r *readReport) ok() bool {
@@ -97,6 +100,7 @@ func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir
 	rep := readReport{
 		Symbology: sym, Decoders: decodersFor(sym), Samples: n,
 		ReadBy: map[string]int{}, ReadByText: map[string]int{}, Retried: map[string]int{}, Classes: map[string]int{}, Sizes: map[string]int{}, Levels: map[string]int{},
+		readVersion: map[int]string{},
 	}
 	second := rep.Decoders[1]
 	for start := 0; start < n; start += batchSize {
@@ -192,6 +196,7 @@ func measureRead(enc *encoder, sym gen.Symbology, seed uint64, n, scale int, dir
 			}
 			if both {
 				rep.ReadByBoth++
+				rep.readVersion[s.Index] = first[okPaths[i]].Version
 			}
 			if how[i][0] != "" && zxingRetried[okPaths[i]] {
 				rep.Retried["zxing"]++

@@ -2,6 +2,19 @@ module github.com/polestorm/gobarcodego/tools/compare
 
 go 1.22
 
-require github.com/polestorm/gobarcodego v0.0.0
+require (
+	github.com/boombuler/barcode v1.1.1
+	github.com/makiuchi-d/gozxing v0.1.1
+	github.com/polestorm/gobarcodego v0.0.0
+	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
+	github.com/yeqown/go-qrcode/v2 v2.3.0
+	rsc.io/qr v0.2.0
+)
+
+require (
+	github.com/yeqown/reedsolomon v1.0.0 // indirect
+	golang.org/x/text v0.22.0 // indirect
+	golang.org/x/xerrors v0.0.0-20200804184101-5ec99f83aff1 // indirect
+)
 
 replace github.com/polestorm/gobarcodego => ../..

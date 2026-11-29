@@ -11,6 +11,7 @@
 //	go run . size -n 100000 -symbology qr,datamatrix  # K2
 //	go run . read -candidate zxing -n 1000            # sprawdzenie samego narzędzia na koderze odniesienia
 //	go run . read -candidate gobarcodego-pdf -gopdfgo P -gopdfgo-fonts D -n 200   # K8
+//	go run . rivals -n 2000 -out ../../docs/measurements/rivals.json -doc ../../docs/comparison.md   # inne biblioteki Go
 //	go run . sheet -out ../../docs/print-test -gopdfgo P -gopdfgo-fonts D   # K8: arkusz próbny do wydruku: SVG w PDF, raster 300 dpi
 //
 // Opcja -out zapisuje pełny raport JSON (ziarno, wersje programów, liczniki, pokrycie, lista rozbieżności).
@@ -58,6 +59,7 @@ func main() {
 	scale := fs.Int("scale", 4, "pixels per module in PNG")
 	cand := fs.String("candidate", candidateName, "encoder under test: gobarcodego, or a reference encoder to check the tool itself")
 	out := fs.String("out", "", "write the full JSON report to this file")
+	doc := fs.String("doc", "", "rivals: write the comparison tables (Markdown) to this file")
 	index := fs.Int("index", -1, "gen, png: only the sample with this index")
 	fs.StringVar(&gopdfgoPath, "gopdfgo", gopdfgoPath, "path to the gopdfgo program, for -candidate gobarcodego-pdf (default: $GOPDFGO)")
 	fs.StringVar(&gopdfgoFonts, "gopdfgo-fonts", gopdfgoFonts, "font directory for gopdfgo (default: $GOPDFGO_FONTS)")
@@ -113,6 +115,8 @@ func main() {
 		if err := pdf417Table(*out, *seed); err != nil {
 			fatal(err)
 		}
+	case "rivals":
+		runRivals(*seed, *n, *scale, *out, *doc)
 	case "sheet":
 		if *out == "" {
 			fatal(fmt.Errorf("sheet needs -out with a directory"))
@@ -126,7 +130,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: compare tools | gen | png | read | size | sheet [flags]; see the package comment")
+	fmt.Fprintln(os.Stderr, "usage: compare tools | gen | png | read | size | rivals | sheet [flags]; see the package comment")
 	os.Exit(2)
 }
 
