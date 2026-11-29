@@ -1,46 +1,225 @@
 # gobarcodego
 
-Generates barcodes in pure Go and writes them as SVG or PNG: QR Code, Data Matrix ECC 200, Code 128, GS1-128,
-GS1 DataMatrix, GS1 QR, EAN-13, EAN-8, UPC-A, ITF-14 and PDF417. No cgo, no dependencies outside the Go standard library.
+Generates barcodes in pure Go and writes them as SVG or PNG: QR Code, Data Matrix ECC 200, PDF417, Code 128,
+GS1-128, EAN-13, EAN-8, UPC-A and ITF-14, with GS1 element strings checked against the table of Application
+Identifiers. Written from public specifications, with no cgo and no dependencies outside the Go standard
+library.
 
-Status: in development. All symbologies, package gs1 and SVG/PNG output work; the 24-hour fuzzing run
-and the print test are still to come; PDF417 is new: its full 100 000-sample read measurement is still to come. Measurements: [docs/testing.md](docs/testing.md), method in
-[docs/methodology.md](docs/methodology.md), raw results in [docs/measurements](docs/measurements).
+Compared with five other Go libraries[^ref] on the same generated input, read back by the same independent
+decoders (corpus and method are linked under the table):
 
-API:
+| | gobarcodego | [boombuler/barcode](https://github.com/boombuler/barcode) 1.1.1 | [gozxing](https://github.com/makiuchi-d/gozxing) 0.1.1 | [skip2/go-qrcode](https://github.com/skip2/go-qrcode) | [yeqown/go-qrcode](https://github.com/yeqown/go-qrcode) 2.3.0 | [rsc.io/qr](https://pkg.go.dev/rsc.io/qr) 0.2.0 |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| QR Code: symbols read back, of 1558 inputs[^read] | 1476 🥇 | 1476 🥇 | 1476 🥇 | 1476 🥇 | 1475 | 1476 🥇 |
+| Data Matrix: read back, of 1038 | 1038 🥇 | 962 | 1038 🥇 | – | – | – |
+| PDF417: read back, of 761 | 752 🥇 | 178 | – | – | – | – |
+| Code 128, EAN-13, EAN-8, ITF-14: read back, of 2000 each | 2000 🥇 | 2000 🥇 | 2000 🥇 | – | – | – |
+| UPC-A: read back, of 2000 | 2000 🥇 | – | 2000 🥇 | – | – | – |
+| QR symbols larger than gobarcodego's[^size] | | 10.9% | 12.3% | 2.3% | 10.9% | 10.9% |
+| QR symbols smaller than gobarcodego's | | 0.7% | 0.0% | 0.9% | 0.7% | 0.7% |
+| Data Matrix symbols larger than gobarcodego's | | 56.4% | 0.3% | – | – | – |
+| Data Matrix symbols smaller than gobarcodego's | | 0.0% | 0.0% | – | – | – |
+| Time, QR Code of a 63-character URL[^bench] | 91.0 µs | 1029 µs | 149 µs | 260 µs | 188 µs | 10.8 µs 🥇 |
+| Memory allocated for it | 4.8 kB 🥇 | 127 kB | 143 kB | 236 kB | 107 kB | 28 kB |
+| Time, Data Matrix of 39 characters | 4.5 µs | 9.8 µs | 4.1 µs 🥇 | – | – | – |
+| Time, PDF417 of 71 characters | 27.5 µs | 8.3 µs 🥇 | – | – | – | – |
+| Time, Code 128 of 13 characters | 1.5 µs | 0.9 µs | 0.8 µs 🥇 | – | – | – |
+| Added to a program (QR only)[^prog] | 50 kB 🥇 | 102 kB | 1027 kB | 255 kB | 404 kB | 67 kB |
+| Other modules required | 0 🥇 | 0 🥇 | 2 | 0 🥇 | 2 | 0 🥇 |
+| GS1 element strings (FNC1, syntax, check digits) | yes | no | no | no | no | no |
+| Output | SVG in millimetres, PNG, module grid | image | bit matrix | PNG, image | image file, terminal | PNG, image |
+| Reads barcodes | no | no | yes | no | no | no |
+| Other symbologies[^other] | – | Aztec, Code 39, Code 93, Codabar, 2 of 5 | Code 39, Code 93, Codabar, UPC-E; more for reading | – | – | – |
+| License | Apache 2.0 | MIT | MIT and Apache 2.0 | MIT | MIT | BSD 3-Clause |
+| GitHub popularity[^pop] | new | 1,566 stars | 676 stars | 3,019 stars | 869 stars | 312 stars |
+
+Where the input comes from: [The test corpus](#the-test-corpus). How each number was measured and how to
+repeat it: [How the comparison was measured](#how-the-comparison-was-measured), in full in
+[docs/methodology.md](docs/methodology.md); all tables: [docs/comparison.md](docs/comparison.md); raw result:
+[docs/measurements/rivals.json](docs/measurements/rivals.json).
+
+[^ref]: The libraries are only run, through their public API; gobarcodego is written from public
+    specifications, not from the source code of other encoders ([docs/provenance.md](docs/provenance.md)).
+[^read]: The inputs are the part of the corpus every library can be given: text, no GS1 options. "Read back"
+    means the library produced a symbol and two independent decoders (zxing-cpp with zbar, libdmtx or
+    pdf417decoder) both returned exactly the input. The inputs not read back are, for QR Code, 82 that are too
+    long for any QR Code and that every library refuses; for the rest see
+    [docs/comparison.md](docs/comparison.md). 🥇 marks the best value in a row.
+[^size]: Share of the inputs that both libraries encoded readably, for the same error correction level. Where
+    another library's QR Code is smaller, it leaves out the ECI header that says the text is UTF-8, which
+    gobarcodego writes by default for text outside ASCII ([docs/differences.md](docs/differences.md)).
+[^bench]: Median of 7 runs on one Apple M4 laptop, Go 1.26.6; encoding only, no image.
+[^prog]: Size of a program that encodes one QR Code, minus the same program without a barcode library;
+    `go build -trimpath -ldflags="-s -w"`, macOS arm64.
+[^other]: According to the documentation of each library; not measured.
+[^pop]: Stars on 2026-11-29.
+
+## Why gobarcodego
+
+- **Every symbol is checked by decoders it does not share code with.** 100,000 random inputs per symbology,
+  across all versions, sizes, modes and error correction levels, each read back by two independent decoders:
+  [docs/testing.md](docs/testing.md).
+- **Symbols as small as the data allows.** The encoders search for the shortest encoding (QR segments,
+  Data Matrix encodation schemes, Code 128 sets, PDF417 compaction modes) instead of picking one mode for the
+  whole input. QR versions and Data Matrix sizes are not larger than those of libqrencode, zxing-cpp and libdmtx
+  for the same bytes in at least 99% of cases.
+- **GS1 built in.** `gs1.Parse("(01)09506000134352(17)261231(10)AB-12")` checks every element against the
+  table of Application Identifiers generated from the GS1 Barcode Syntax Dictionary (length, character set,
+  check digits) and places FNC1 where the standard requires it, for GS1 DataMatrix, GS1 QR Code and GS1-128.
+  The GS1 symbol specification tables say which module sizes a use allows and pick one for a printer resolution.
+- **SVG made for print and for embedding.** Sizes in millimetres, the quiet zone the symbology requires, one
+  `<path>` per symbol, and no `id`, `<defs>`, `url(#)`, script or text, so any number of symbols can sit on one
+  HTML page or in one PDF without colliding.
+- **The same bytes every time**, on every system and Go version: no clock, no randomness, no map order.
+- **Small and self-contained**: 50 kB added to a program for QR Code, no other modules, no cgo.
+- **Evidence, not claims**: 84 numbered requirements, each with a test; every number here comes from a tool in
+  the repository and a raw result next to it.
+
+Where it is weaker: rsc.io/qr encodes a QR Code about eight times faster, because it does not search for the
+best mask and segmentation; for PDF417 and the linear symbologies the others are up to 3.3 times faster, at
+a few microseconds per symbol in every case. gobarcodego allocates more memory for linear symbols, since its
+result is a full grid of modules rather than one row. It does not read barcodes (gozxing does), draws no text
+under linear symbols (it returns the text for the caller to lay out), and has no Aztec, Code 39, Code 93,
+Codabar, UPC-E, Micro QR or DataBar. It is new and has no users outside the family of libraries it was written
+for.
+
+## Contents
+
+- [Why gobarcodego](#why-gobarcodego) · [Usage](#usage) · [Status](#status) · [Structure](#structure) ·
+  [The test corpus](#the-test-corpus) · [How the comparison was measured](#how-the-comparison-was-measured) ·
+  [Documentation](#documentation) · [License](#license)
+- [All comparison tables](docs/comparison.md)
+
+## Usage
 
 ```go
+import (
+	"github.com/polestorm/gobarcodego/datamatrix"
+	"github.com/polestorm/gobarcodego/gs1"
+	"github.com/polestorm/gobarcodego/linear"
+	"github.com/polestorm/gobarcodego/pdf417"
+	"github.com/polestorm/gobarcodego/qr"
+	"github.com/polestorm/gobarcodego/render"
+)
+
 sym, err := qr.Encode([]byte("https://example.com/d/F-31/3"), qr.Options{Level: qr.M})
-svg := render.SVG(sym, render.Options{ModuleMM: 0.5})        // mm units, quiet zone included, one <path>
+svg := render.SVG(sym, render.Options{ModuleMM: 0.5}) // millimetres, quiet zone included, one <path>
+png, err := render.PNG(sym, 8)                         // 8 pixels per module
 
-ean, err := linear.EAN13([]byte("590123412345"), linear.Options{})   // check digit appended; ean.Text for HRI
+ean, err := linear.EAN13([]byte("590123412345"), linear.Options{}) // check digit appended; ean.Text for the caller to print
 
-doc, err := pdf417.Encode([]byte("Shipment 00340123450000000018"), pdf417.Options{})
+doc, err := pdf417.Encode([]byte("Shipment 00395212345000000015"), pdf417.Options{})
 
-data, err := gs1.Parse("(01)09506000134352(17)261231(10)AB-12")
+data, err := gs1.Parse("(01)09506000134352(17)261231(10)AB-12") // syntax checked, FNC1 placed
 dm, err := datamatrix.Encode(data, datamatrix.Options{GS1: true})
 
-spec, _ := gs1.LookupSymbolSpec(gs1.SST6, gs1.GS1DataMatrix)   // healthcare label: 0.254–0.990 mm
-x, dots, ok := spec.FitX(300)                                  // module size in whole printer dots
+spec, _ := gs1.LookupSymbolSpec(gs1.SST6, gs1.GS1DataMatrix) // healthcare label: 0.254–0.990 mm per module
+x, dots, ok := spec.FitX(300)                                // a whole number of dots of a 300 dpi printer
 ```
 
-Encoders return a `*barcode.Symbol` (a grid of modules with its quiet zone); errors are `*barcode.Error` values
-with a stable code such as `too-large`.
+Every encoder returns a `*barcode.Symbol`: a grid of dark and light modules with the quiet zone its symbology
+requires. A linear symbol is a grid too, and carries its human-readable text in `Symbol.Text`. Errors are
+`*barcode.Error` values with one of three stable codes, `too-large`, `invalid-option` and `invalid-data`, so a
+caller can tell "the data does not fit" from a mistake without parsing a message.
 
-Goals:
+The options of each package are documented on pkg.go.dev: error correction level, forced version and mask, ECI
+and Shift JIS for QR Code; shape and forced size for Data Matrix; level, columns, rows and row height for
+PDF417; bar height and bearer bars for the linear symbologies; module size and colours for the output.
 
-- **every symbol decodes**: each generated symbol is checked by independent decoders on a large random corpus;
-- **no larger than needed**: QR versions and Data Matrix sizes no larger than those of established encoders;
-- **print-ready SVG**: sizes in millimetres, the quiet zone the symbology requires, one path per symbol, no ids,
-  `<defs>` or `url(#)`, so many symbols can sit on one HTML page or PDF without collisions;
-- **GS1 done right**: FNC1 placement from the Application Identifier table, check digits, and the GS1 symbol
-  specification tables (smallest, target and largest module size per use) with a check against printer
-  resolution;
-- **deterministic**: the same input and options give the same bytes.
+## Status
 
-Not in scope: decoding images, print quality grading, Micro QR, rMQR, Aztec, MaxiCode, DotCode, MicroPDF417,
-Macro PDF417,
-QR Structured Append (one message split across several symbols), human-readable text
-under linear symbols (the caller lays it out; the library returns the text).
+Version 0.1.0. The API may still change before 1.0. Requires Go 1.22 or newer.
 
-Licence: Apache 2.0.
+- Read rate: 100,000 of 100,000 random inputs per symbology read back by two independent decoders for QR Code,
+  Data Matrix, Code 128, GS1-128, EAN-13, EAN-8, UPC-A and ITF-14 (inputs too long for the symbology are
+  refused with `too-large` and not counted); PDF417: 16,768 of 16,768.
+- Size: QR versions not larger than the best of libqrencode and zxing-cpp for 99.33% of inputs with the same
+  bytes; Data Matrix sizes not larger than the best of libdmtx and zxing-cpp for 100%.
+- Through PDF: symbols written as SVG, placed in a page, converted to PDF and rasterised at 300 dpi are read
+  back in every case measured (1,000 inputs per symbology).
+- Requirements: 84 of 84 have a test.
+- Not yet done: the 24-hour fuzzing campaign on the release (queued), the 100,000-input run for PDF417, and
+  the print-and-scan test of the sample sheet ([docs/print-test](docs/print-test/)).
+
+## Structure
+
+| Path | Content |
+|---|---|
+| `qr`, `datamatrix`, `pdf417`, `linear` | the encoders |
+| `gs1` | GS1 element strings, Application Identifiers, check digits, symbol specification tables |
+| `render` | SVG and PNG output |
+| `barcode` | the shared `Symbol` and `Error` types |
+| `internal` | Reed–Solomon arithmetic, generated tables, the test decoder of ideal matrices, the corpus generator, tests of the whole module |
+| `requirements` | the numbered requirements (in Polish); each is named by a test |
+| `testdata` | public vectors and the first samples of the corpus |
+| `tools/compare` | the measuring tool, a separate module so that the library has no dependencies |
+| `tools/evidence` | builds the evidence pack: requirements, tests, results, checksums |
+| `docs` | methodology, comparison, measurements, decisions, changelog |
+
+## The test corpus
+
+Every input used in a table can be obtained by anyone:
+
+- **Generated inputs.** All read-rate, size and comparison numbers use inputs generated from a seed: sample
+  *i* of a symbology depends only on the symbology, the seed and *i*. Each symbology has several classes of
+  data (digits, text, UTF-8 in several scripts, binary, GS1 element strings and others) in equal shares, with
+  lengths spread up to the capacity of the largest symbol. `go run . gen -symbology qr -seed 1 -n 2000` in
+  `tools/compare` prints them as JSON lines for use with any other program; every report records its seed and
+  sample count.
+- **The first 50 samples of every symbology** are also stored in [`testdata/corpus`](testdata/corpus/), and a
+  test compares them with the generator, so the generator cannot drift unnoticed.
+- **Public vectors** ([`testdata/vectors`](testdata/vectors/)): element strings from the GS1 General
+  Specifications with their place in the document, and QR Code and Data Matrix symbols of three reference
+  encoders stored module by module, which the library must reproduce exactly.
+- **No private data.** Product numbers in examples come from the ranges GS1 reserves for documentation.
+
+Details: [`testdata/README.md`](testdata/README.md) (in Polish) and the "Input data" section of
+[docs/methodology.md](docs/methodology.md).
+
+## How the comparison was measured
+
+One tool of the repository, a separate module, so that the library itself has no dependencies:
+
+```sh
+cd tools/compare
+go run . tools                         # the decoders and reference encoders found, with versions
+go run . read -n 100000                # read rate of gobarcodego, every symbology
+go run . size -n 100000                # symbol size against reference encoders
+go run . rivals -n 2000 -out ../../docs/measurements/rivals.json -doc ../../docs/comparison.md
+```
+
+Versions, installation, settings, commands and known sources of noise are in
+[docs/methodology.md](docs/methodology.md). In short:
+
+- The decoders are programs that share no code with gobarcodego: zxing-cpp for everything, plus zbar (QR Code
+  and linear symbologies), libdmtx (Data Matrix) and pdf417decoder (PDF417). A symbol counts as read only when
+  both decoders return exactly the input.
+- The other Go libraries get the same inputs as text through their public API, with the error correction
+  level of the sample and otherwise their defaults; the settings that differ from a default are listed in the
+  methodology. Each returns a grid of modules, and the tool draws every grid the same way, so the comparison is
+  of the symbols, not of the libraries' image code.
+- Time is the median of 7 runs of encoding one typical input, without drawing; memory is what one call
+  allocates. One machine.
+- The measurements are dated and name the commit; they are repeated with the same tool when the code, the
+  input or a library version changes, never edited by hand.
+
+What the numbers do not show: decoders reading a clean image are more forgiving than a phone reading a print,
+and the print-and-scan test has not been done yet. The comparison covers the inputs all libraries accept; GS1
+data, rectangular Data Matrix and binary data are measured for gobarcodego only.
+
+## Documentation
+
+- pkg.go.dev: the API of each package, with examples.
+- [docs/comparison.md](docs/comparison.md) and [docs/methodology.md](docs/methodology.md): all tables and how
+  they were made; raw results in [docs/measurements](docs/measurements/).
+- [docs/provenance.md](docs/provenance.md) (in Polish): the specifications the code is written from and the
+  clean-room rules.
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): releases; tags are signed.
+- In Polish: [docs/testing.md](docs/testing.md) (tests and dated measurements),
+  [docs/differences.md](docs/differences.md) (where the output differs from reference encoders, and why),
+  [requirements/](requirements/) (numbered requirements), [docs/adr/](docs/adr/) (decisions),
+  [docs/roadmap.md](docs/roadmap.md).
+
+## License
+
+Apache 2.0. Data by other authors that the library is built from is listed in [NOTICE](NOTICE).

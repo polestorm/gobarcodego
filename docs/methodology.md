@@ -10,6 +10,7 @@ the raw result of every run quoted in the documentation is in `docs/measurements
 |---|---|---|
 | Read rate | Is every generated symbol decoded to exactly the input data by two independent decoders? | zxing-cpp and zbar (QR, linear); zxing-cpp and libdmtx (Data Matrix); zxing-cpp and pdf417decoder (PDF417) |
 | Size | Is the QR version, or the Data Matrix size, no larger than that of the best reference encoder? | libqrencode, zxing-cpp (ZXingWriter), libdmtx (dmtxwrite) |
+| Comparison with other Go libraries | The read rate, symbol size, encoding time, program size and dependencies of five other Go libraries on the same input | boombuler/barcode, makiuchi-d/gozxing, skip2/go-qrcode, yeqown/go-qrcode, rsc.io/qr; the decoders above |
 | Read rate through PDF | The same as the read rate, but the symbol is written as SVG, placed in an HTML page, converted to PDF by gopdfgo and rasterised at 300 dpi | gopdfgo, Poppler (pdftoppm), the decoders above |
 
 The reference programs are run as black boxes. Their source code is not used (see `docs/provenance.md`).
@@ -174,6 +175,71 @@ These run as tests of `tools/compare` (`go test ./...` there; they are skipped w
   ZXingWriter, which checks that decoder independently of the library's encoder.
 - `TestQRInfoCopies`: with either copy of the QR format or version information wiped, both decoders still
   read the symbol.
+
+## Comparison with other Go libraries
+
+```
+go run . rivals -n 2000 -out ../../docs/measurements/rivals.json -doc ../../docs/comparison.md
+```
+
+The command measures gobarcodego and five other Go libraries with the same input, the same decoders and the
+same rules, and writes the raw result and the tables of `docs/comparison.md`. The tables in `README.md` are
+taken from that file.
+
+| Library | Module and version measured | Symbologies measured |
+|---|---|---|
+| boombuler/barcode | `github.com/boombuler/barcode` v1.1.1 | QR Code, Data Matrix, PDF417, Code 128, EAN-13, EAN-8, ITF |
+| makiuchi-d/gozxing | `github.com/makiuchi-d/gozxing` v0.1.1 | QR Code, Data Matrix, Code 128, EAN-13, EAN-8, UPC-A, ITF |
+| skip2/go-qrcode | `github.com/skip2/go-qrcode` v0.0.0-20200617195104-da1b6568686e | QR Code |
+| yeqown/go-qrcode | `github.com/yeqown/go-qrcode/v2` v2.3.0 | QR Code |
+| rsc.io/qr | `rsc.io/qr` v0.2.0 | QR Code |
+
+The versions are pinned in `tools/compare/go.mod`; `go run` fetches them. The libraries are called through
+their public API only (`tools/compare/rivals.go` holds every call); their source code is not used
+(`docs/provenance.md`). Symbologies a library has but gobarcodego does not (Aztec, Code 39, Code 93, Codabar and
+others) are not measured.
+
+**Input.** The corpus of the read rate (seed 1, the first 2000 samples of each symbology), restricted to the
+samples every library can be given: valid UTF-8 text without a NUL byte, no GS1 data, square Data Matrix, no
+forced number of PDF417 columns. All five libraries take a Go string, and none has GS1 element strings with a
+syntax check as an option, so those samples would measure nothing. The restriction leaves 1558 QR samples,
+1038 Data Matrix samples, 761 PDF417 samples and all 2000 of each linear symbology; gobarcodego is measured on
+the same restricted set, so its counts here differ from those of the full read rate. GS1-128 is not compared.
+
+**Settings.** QR: the error correction level of the sample; everything else at the library's default.
+boombuler/barcode is first asked for its `Auto` mode and, when that refuses the text ("No encoding found", any
+text outside Latin-1), for its `Unicode` mode. gozxing gets the hints character set UTF-8 (its default is
+ISO-8859-1), margin 0 and, for Data Matrix, the square shape. boombuler/barcode PDF417 gets the security level
+of the sample, or 2 when the sample leaves the choice to the encoder. gobarcodego runs with its defaults.
+
+**Image.** Each library returns a grid of modules. The tool draws every grid the same way: the rectangle of
+dark modules with the quiet zone the symbology requires (4 modules for QR, 2 for Data Matrix and PDF417, 11 for
+linear symbols), 4 pixels per module, linear symbols 50 modules high; a PDF417 grid with one pixel per row is
+drawn with rows 3 modules high, as gobarcodego's are. The libraries' own image output is therefore not part of
+the comparison: what is measured is the symbol.
+
+**Read back.** The same decoders and matching rules as for the read rate (two independent decoders, the same
+bytes or, for text, the same text). The table counts, per library, the samples for which it produced a symbol
+both decoders read back as the input. The second table splits the rest into refusals ("the data does not
+fit", recognised by the text of the error, since the libraries have no fixed code for it), other errors and
+panics, and symbols that were produced but not read back.
+
+**Symbol size.** For the samples that both gobarcodego and the other library encoded readably, the QR version
+or the number of Data Matrix modules reported by ZXingReader for the two images. A library whose symbol carries
+the text in another form (no ECI header, for instance) can be smaller for that reason.
+
+**Time and memory.** One typical input per symbology (they are in `speedCases` in
+`tools/compare/rivalsreport.go`), encoding only, from the input to the grid of modules, no image. Seven runs of
+`testing.Benchmark` (about a second each), median time; bytes and allocations per call as the benchmark reports
+them. One process, one machine; other work on the machine adds noise of a few percent. gobarcodego's symbol of
+a linear barcode is a grid with one row per module of bar height, the others return a single row, which is why
+it allocates more for those.
+
+**Program size and dependencies.** `tools/compare/sizeprog` has one small program per library that encodes
+its argument as a QR Code, and one without a library. Each is built with
+`CGO_ENABLED=0 go build -trimpath -ldflags="-s -w"`; the table gives the difference to the program without a
+library, and the number of modules outside the standard library that `go list -deps` reports for the program,
+not counting the library itself.
 
 ## Speed
 

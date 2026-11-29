@@ -1,0 +1,650 @@
+{
+  "command": "rivals -n 2000 -out <tmp>/rivals.json -doc <tmp>/comparison.md",
+  "date": "2026-11-29",
+  "commit": "c84745e",
+  "host": "darwin/arm64, 10 CPU, go1.26.6",
+  "programs": {
+    ".venv/bin/python": "pdf417decoder 1.0.8 (Python 3.9.6, opencv-python 5.1.0, numpy 2.0.2, Pillow 11.3.0)",
+    "ZXingReader": "ZXingReader version 3.2.0",
+    "ZXingWriter": "ZXingWriter version 3.2.0 (with zint backend)",
+    "dmtxread": "dmtxread version 0.7.5; libdmtx version 0.7.8",
+    "dmtxwrite": "dmtxwrite version 0.7.5; libdmtx version 0.7.8",
+    "qrencode": "qrencode version 4.1.1; Copyright (C) 2006-2017 Kentaro Fukuchi",
+    "zbarimg": "0.23.95"
+  },
+  "seed": 1,
+  "samplesPerSymbology": 2000,
+  "scale": 4,
+  "scope": {
+    "code128": 2000,
+    "datamatrix": 1038,
+    "ean13": 2000,
+    "ean8": 2000,
+    "itf14": 2000,
+    "pdf417": 761,
+    "qr": 1558,
+    "upca": 2000
+  },
+  "read": [
+    {
+      "library": "gobarcodego",
+      "symbology": "qr",
+      "samples": 1558,
+      "refused": 82,
+      "errors": 0,
+      "encoded": 1476,
+      "read": 1476
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "qr",
+      "samples": 1558,
+      "refused": 82,
+      "errors": 0,
+      "encoded": 1476,
+      "read": 1476,
+      "compared": 1476,
+      "larger": 161,
+      "smaller": 10
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "qr",
+      "samples": 1558,
+      "refused": 82,
+      "errors": 0,
+      "encoded": 1476,
+      "read": 1476,
+      "compared": 1476,
+      "larger": 182
+    },
+    {
+      "library": "skip2/go-qrcode",
+      "symbology": "qr",
+      "samples": 1558,
+      "refused": 82,
+      "errors": 0,
+      "encoded": 1476,
+      "read": 1476,
+      "compared": 1476,
+      "larger": 34,
+      "smaller": 13
+    },
+    {
+      "library": "yeqown/go-qrcode",
+      "symbology": "qr",
+      "samples": 1558,
+      "refused": 82,
+      "errors": 0,
+      "encoded": 1476,
+      "read": 1475,
+      "compared": 1475,
+      "larger": 161,
+      "smaller": 10,
+      "failures": [
+        {
+          "index": 139,
+          "class": "utf8",
+          "length": 4,
+          "level": "H",
+          "detail": "zxing: read 4 byte(s) \"\\x83\\x98\\x86\\xfb\", want 4 byte(s) \"S伴\""
+        },
+        {
+          "index": 139,
+          "class": "utf8",
+          "length": 4,
+          "level": "H",
+          "detail": "zbar: read 4 byte(s) \"\\x83\\x98\\x86\\xfb\", want 4 byte(s) \"S伴\""
+        }
+      ]
+    },
+    {
+      "library": "rsc.io/qr",
+      "symbology": "qr",
+      "samples": 1558,
+      "refused": 82,
+      "errors": 0,
+      "encoded": 1476,
+      "read": 1476,
+      "compared": 1476,
+      "larger": 161,
+      "smaller": 10
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "datamatrix",
+      "samples": 1038,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 1038,
+      "read": 1038
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "datamatrix",
+      "samples": 1038,
+      "refused": 76,
+      "errors": 0,
+      "encoded": 962,
+      "read": 962,
+      "compared": 962,
+      "larger": 543
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "datamatrix",
+      "samples": 1038,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 1038,
+      "read": 1038,
+      "compared": 1038,
+      "larger": 3
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "pdf417",
+      "samples": 761,
+      "refused": 9,
+      "errors": 0,
+      "encoded": 752,
+      "read": 752
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "pdf417",
+      "samples": 761,
+      "refused": 20,
+      "errors": 0,
+      "encoded": 741,
+      "read": 178,
+      "failures": [
+        {
+          "index": 0,
+          "class": "digits",
+          "length": 56,
+          "level": "0",
+          "detail": "zxing: not read: no symbol found"
+        },
+        {
+          "index": 0,
+          "class": "digits",
+          "length": 56,
+          "level": "0",
+          "detail": "pdf417decoder: not read: no symbol found"
+        },
+        {
+          "index": 1,
+          "class": "upper",
+          "length": 452,
+          "level": "0",
+          "detail": "zxing: not read: no symbol found"
+        },
+        {
+          "index": 1,
+          "class": "upper",
+          "length": 452,
+          "level": "0",
+          "detail": "pdf417decoder: not read: no symbol found"
+        },
+        {
+          "index": 7,
+          "class": "digits",
+          "length": 879,
+          "level": "1",
+          "detail": "zxing: not read: no symbol found"
+        }
+      ]
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "code128",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "code128",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "code128",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "ean13",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "ean13",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "ean13",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "ean8",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "ean8",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "ean8",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "upca",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "upca",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "gobarcodego",
+      "symbology": "itf14",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "boombuler/barcode",
+      "symbology": "itf14",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "symbology": "itf14",
+      "samples": 2000,
+      "refused": 0,
+      "errors": 0,
+      "encoded": 2000,
+      "read": 2000
+    }
+  ],
+  "speed": [
+    {
+      "library": "gobarcodego",
+      "case": "qr",
+      "nsPerOp": 90974,
+      "runsNsPerOp": [
+        93241,
+        91016,
+        90961,
+        91129,
+        90819,
+        90974,
+        90726
+      ],
+      "bytesPerOp": 4784,
+      "allocsPerOp": 27
+    },
+    {
+      "library": "boombuler/barcode",
+      "case": "qr",
+      "nsPerOp": 1029468,
+      "runsNsPerOp": [
+        1071649,
+        1060511,
+        1035089,
+        1026030,
+        1024261,
+        1026612,
+        1029468
+      ],
+      "bytesPerOp": 127410,
+      "allocsPerOp": 743
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "case": "qr",
+      "nsPerOp": 149408,
+      "runsNsPerOp": [
+        149302,
+        149408,
+        149177,
+        148768,
+        149483,
+        149608,
+        149574
+      ],
+      "bytesPerOp": 142781,
+      "allocsPerOp": 1013
+    },
+    {
+      "library": "skip2/go-qrcode",
+      "case": "qr",
+      "nsPerOp": 260343,
+      "runsNsPerOp": [
+        260727,
+        259714,
+        260117,
+        260079,
+        260552,
+        260343,
+        260758
+      ],
+      "bytesPerOp": 236362,
+      "allocsPerOp": 5804
+    },
+    {
+      "library": "yeqown/go-qrcode",
+      "case": "qr",
+      "nsPerOp": 187575,
+      "runsNsPerOp": [
+        187728,
+        187521,
+        187969,
+        187947,
+        187575,
+        187492,
+        187520
+      ],
+      "bytesPerOp": 106627,
+      "allocsPerOp": 2196
+    },
+    {
+      "library": "rsc.io/qr",
+      "case": "qr",
+      "nsPerOp": 10807,
+      "runsNsPerOp": [
+        10821,
+        10798,
+        10800,
+        10807,
+        10795,
+        10813,
+        10817
+      ],
+      "bytesPerOp": 28356,
+      "allocsPerOp": 71
+    },
+    {
+      "library": "gobarcodego",
+      "case": "datamatrix",
+      "nsPerOp": 4473,
+      "runsNsPerOp": [
+        4488,
+        4493,
+        4471,
+        4473,
+        4474,
+        4470,
+        4460
+      ],
+      "bytesPerOp": 9416,
+      "allocsPerOp": 17
+    },
+    {
+      "library": "boombuler/barcode",
+      "case": "datamatrix",
+      "nsPerOp": 9849,
+      "runsNsPerOp": [
+        9853,
+        9856,
+        9849,
+        9840,
+        9849,
+        9835,
+        9849
+      ],
+      "bytesPerOp": 33696,
+      "allocsPerOp": 257
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "case": "datamatrix",
+      "nsPerOp": 4094,
+      "runsNsPerOp": [
+        4090,
+        4092,
+        4093,
+        4094,
+        4096,
+        4095,
+        4096
+      ],
+      "bytesPerOp": 2600,
+      "allocsPerOp": 44
+    },
+    {
+      "library": "gobarcodego",
+      "case": "pdf417",
+      "nsPerOp": 27546,
+      "runsNsPerOp": [
+        27529,
+        27491,
+        27546,
+        27479,
+        27710,
+        27553,
+        27563
+      ],
+      "bytesPerOp": 49864,
+      "allocsPerOp": 25
+    },
+    {
+      "library": "boombuler/barcode",
+      "case": "pdf417",
+      "nsPerOp": 8310,
+      "runsNsPerOp": [
+        8310,
+        8300,
+        8312,
+        8329,
+        8325,
+        8306,
+        8309
+      ],
+      "bytesPerOp": 9248,
+      "allocsPerOp": 86
+    },
+    {
+      "library": "gobarcodego",
+      "case": "code128",
+      "nsPerOp": 1518,
+      "runsNsPerOp": [
+        1518,
+        1515,
+        1513,
+        1518,
+        1536,
+        1539,
+        1536
+      ],
+      "bytesPerOp": 12360,
+      "allocsPerOp": 11
+    },
+    {
+      "library": "boombuler/barcode",
+      "case": "code128",
+      "nsPerOp": 926,
+      "runsNsPerOp": [
+        926,
+        926,
+        926,
+        926,
+        926,
+        925,
+        925
+      ],
+      "bytesPerOp": 1264,
+      "allocsPerOp": 7
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "case": "code128",
+      "nsPerOp": 779,
+      "runsNsPerOp": [
+        778,
+        779,
+        777,
+        779,
+        781,
+        783,
+        782
+      ],
+      "bytesPerOp": 1272,
+      "allocsPerOp": 12
+    },
+    {
+      "library": "gobarcodego",
+      "case": "ean13",
+      "nsPerOp": 772,
+      "runsNsPerOp": [
+        767,
+        771,
+        772,
+        773,
+        779,
+        772,
+        773
+      ],
+      "bytesPerOp": 7160,
+      "allocsPerOp": 9
+    },
+    {
+      "library": "boombuler/barcode",
+      "case": "ean13",
+      "nsPerOp": 354,
+      "runsNsPerOp": [
+        354,
+        355,
+        354,
+        353,
+        354,
+        354,
+        356
+      ],
+      "bytesPerOp": 672,
+      "allocsPerOp": 5
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "case": "ean13",
+      "nsPerOp": 351,
+      "runsNsPerOp": [
+        354,
+        351,
+        349,
+        351,
+        350,
+        350,
+        353
+      ],
+      "bytesPerOp": 464,
+      "allocsPerOp": 8
+    }
+  ],
+  "build": [
+    {
+      "library": "gobarcodego",
+      "version": "c84745e",
+      "programBytes": 1691698,
+      "addedBytes": 50352,
+      "otherModules": []
+    },
+    {
+      "library": "boombuler/barcode",
+      "version": "v1.1.1",
+      "programBytes": 1743650,
+      "addedBytes": 102304,
+      "otherModules": []
+    },
+    {
+      "library": "makiuchi-d/gozxing",
+      "version": "v0.1.1",
+      "programBytes": 2667954,
+      "addedBytes": 1026608,
+      "otherModules": [
+        "golang.org/x/text",
+        "golang.org/x/xerrors"
+      ]
+    },
+    {
+      "library": "skip2/go-qrcode",
+      "version": "v0.0.0-20200617195104-da1b6568686e",
+      "programBytes": 1896322,
+      "addedBytes": 254976,
+      "otherModules": []
+    },
+    {
+      "library": "yeqown/go-qrcode",
+      "version": "v2.3.0",
+      "programBytes": 2045698,
+      "addedBytes": 404352,
+      "otherModules": [
+        "github.com/yeqown/reedsolomon",
+        "golang.org/x/text"
+      ]
+    },
+    {
+      "library": "rsc.io/qr",
+      "version": "v0.2.0",
+      "programBytes": 1708754,
+      "addedBytes": 67408,
+      "otherModules": []
+    }
+  ]
+}

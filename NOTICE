@@ -13,5 +13,12 @@ Source and checksum: internal/gs1table/README.md.
 The table of PDF417 codeword patterns (internal/pdf417tab/table_gen.go) was established by measuring symbols
 written by a reference encoder run as a black box; see internal/pdf417table/README.md.
 
+The GS1 symbol specification tables (gs1/symbolspec.go) are transcribed from the GS1 General Specifications,
+release 26.0, section 5.12.3, published by GS1 AISBL (https://ref.gs1.org/standards/genspecs/).
+
+The comparison tool (tools/compare, a separate module that is not part of the library) runs other encoders and
+decoders as programs or through their public API; none of their code is included. They are listed with their
+versions in docs/methodology.md.
+
 Test data by other authors is not covered by the licence of gobarcodego. Sources, licences and checksums are in
 testdata/README.md.

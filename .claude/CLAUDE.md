@@ -68,6 +68,13 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   cel `pdf417`; kampania `154a1f0` przepadła przy restarcie NAS-u 2026-11-28 i nie ruszyła), pełny pomiar
   PDF417 na 100 000 próbek; etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
   przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
+- przygotowanie do publikacji (etap 11, 2026-11-29): w katalogu głównym tylko `LICENSE`, `NOTICE`, `README.md`,
+  `go.mod`; testy całego modułu (`TestRequirementsCovered`, `TestVectors`, `TestCorpusFiles`, `FuzzEncode`) są
+  w `internal/project` i biegną z katalogiem głównym jako bieżącym (binarkę fuzzingu dla Synology buduje się
+  z `./internal/project` i uruchamia w katalogu `<zadanie>/internal/project`); porównanie z innymi bibliotekami
+  Go: `go run . rivals` w `tools/compare` pisze `docs/comparison.md` i `docs/measurements/rivals.json`, a tabela
+  w README jest z nich przepisana (przy każdej zmianie kodera albo wersji bibliotek pomiar powtórzyć); wersja
+  0.1.0 opisana w `docs/CHANGELOG.md`, tag podpisany tworzymy dopiero na polecenie właściciela;
 - nowy koder dopisuje się w czterech miejscach: `candidateSupports` i `candidateEncode` w
   `tools/compare/candidate.go`, `fuzzTargets` w `internal/project/fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
   dekoder w `internal/verify`;
