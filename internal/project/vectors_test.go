@@ -1,4 +1,4 @@
-package gobarcodego
+package project
 
 import (
 	"bufio"

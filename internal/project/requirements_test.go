@@ -1,4 +1,4 @@
-package gobarcodego
+package project
 
 import (
 	"fmt"
@@ -103,7 +103,7 @@ func TestRequirementsCovered(t *testing.T) {
 		}
 	}
 	sources := map[string]string{}
-	skip := map[string]bool{".git": true, "out": true, "ref": true, "testdata/fetched": true}
+	skip := map[string]bool{".git": true, "out": true, "ref": true, "testdata/fetched": true, "tools/compare/.venv": true}
 	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -116,7 +116,7 @@ func TestRequirementsCovered(t *testing.T) {
 		}
 		inVectors := strings.HasPrefix(filepath.ToSlash(path), "testdata/vectors/")
 		// Ten plik zawiera przykładowe odwołania w teście samego sprawdzianu, więc nie jest źródłem.
-		if (strings.HasSuffix(path, "_test.go") && path != "requirements_test.go") || inVectors {
+		if (strings.HasSuffix(path, "_test.go") && filepath.ToSlash(path) != "internal/project/requirements_test.go") || inVectors {
 			sources[filepath.ToSlash(path)] = read(path)
 		}
 		return nil

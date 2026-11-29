@@ -69,7 +69,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   PDF417 na 100 000 próbek; etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
   przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
 - nowy koder dopisuje się w czterech miejscach: `candidateSupports` i `candidateEncode` w
-  `tools/compare/candidate.go`, `fuzzTargets` w `fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
+  `tools/compare/candidate.go`, `fuzzTargets` w `internal/project/fuzz_test.go`, `contractCases` w `render/contract_test.go` oraz
   dekoder w `internal/verify`;
 - K2 liczymy wobec symboli odniesienia, które niosą te same bajty (decyzja właściciela z 2026-11-27, ADR 0001);
   narzędzie podaje też liczbę wobec wszystkich symboli odniesienia. ECI 26 dla UTF-8 spoza ASCII zostaje domyślne;
