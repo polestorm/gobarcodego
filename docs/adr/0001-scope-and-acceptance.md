@@ -35,17 +35,17 @@ mierzonym, nie domniemanym.
 
 ## Kryteria gotowości
 
-| # | Kryterium | Miara |
-|---|---|---|
-| K1 | odczyt | ≥ 100 000 losowych danych na symbolikę, rozłożonych na wszystkie wersje i rozmiary, tryby, poziomy korekcji i GS1; PNG w skali 4; 100% odczytanych identycznie przez co najmniej 2 niezależne dekodery (QR, Code 128, GS1-128, EAN, UPC-A, ITF-14: zxing-cpp i zbar; Data Matrix: zxing-cpp i libdmtx); odczyt niezgodny albo pusty wolno powtórzyć tym samym dekoderem na tym samym obrazie z innym ustawieniem szukania symbolu, a liczbę takich powtórek i wynik bez nich podaje się obok wyniku (decyzja właściciela z 2026-11-28, pytanie 6) |
-| K2 | sprawność | wersja QR i rozmiar Data Matrix nie większe niż najlepszy z koderów odniesienia (libqrencode, zxing-cpp, libdmtx) dla ≥ 99% danych; porównujemy z symbolami odniesienia, które niosą te same bajty co podane (koder odniesienia, który przekodował dane, np. UTF-8 na Shift JIS, nie liczy się dla tej próbki; decyzja właściciela z 2026-11-27); każdy większy opisany w `../differences.md` |
-| K3 | wektory | przykłady z GS1 General Specifications (dane po FNC1) i publicznie opisane przykłady QR (macierz co do modułu przy ustalonej wersji, poziomie, masce i segmentach) |
-| K4 | wymagania | każde wymaganie ma test; testy przechodzą |
-| K5 | odporność | `FuzzEncode` bez paniki ≥ 24 h łącznie na kandydacie do wydania; każdy wynik odczytany przez `internal/verify` do tych samych danych albo jawny błąd |
-| K6 | umowa SVG | test: bez `id`, `<defs>`, `url(#)`, `<script>`, `<text>`; jedna ścieżka; wymiary w mm; strefa ciszy (QR 4 moduły, Data Matrix 1, Code 128, GS1-128 i ITF-14 10, EAN i UPC-A według symboliki); powtarzalność co do bajta |
-| K7 | wydajność | QR z ok. 60 znakami i Data Matrix GS1 typowej etykiety: kodowanie + SVG < 1 ms |
-| K8 | odbiorca | SVG w PDF przez `gopdfgo`, raster 300 dpi, odczyt dekoderami; arkusz próbny wydrukowany i zeskanowany telefonem (zapis z datą) |
-| K9 | dowód | pakiet dowodów: wymagania → testy → wynik ostatniego przebiegu |
+| # | Kryterium | Miara | ROADIE |
+|---|---|---|---|
+| K1 | odczyt | ≥ 100 000 losowych danych na symbolikę, rozłożonych na wszystkie wersje i rozmiary, tryby, poziomy korekcji i GS1; PNG w skali 4; 100% odczytanych identycznie przez co najmniej 2 niezależne dekodery (QR, Code 128, GS1-128, EAN, UPC-A, ITF-14: zxing-cpp i zbar; Data Matrix: zxing-cpp i libdmtx); odczyt niezgodny albo pusty wolno powtórzyć tym samym dekoderem na tym samym obrazie z innym ustawieniem szukania symbolu, a liczbę takich powtórek i wynik bez nich podaje się obok wyniku (decyzja właściciela z 2026-11-28, pytanie 6) | R |
+| K2 | sprawność | wersja QR i rozmiar Data Matrix nie większe niż najlepszy z koderów odniesienia (libqrencode, zxing-cpp, libdmtx) dla ≥ 99% danych; porównujemy z symbolami odniesienia, które niosą te same bajty co podane (koder odniesienia, który przekodował dane, np. UTF-8 na Shift JIS, nie liczy się dla tej próbki; decyzja właściciela z 2026-11-27); każdy większy opisany w `../differences.md` | E |
+| K3 | wektory | przykłady z GS1 General Specifications (dane po FNC1) i publicznie opisane przykłady QR (macierz co do modułu przy ustalonej wersji, poziomie, masce i segmentach) | I |
+| K4 | wymagania | każde wymaganie ma test; testy przechodzą | R |
+| K5 | odporność | `FuzzEncode` bez paniki ≥ 24 h łącznie na kandydacie do wydania; każdy wynik odczytany przez `internal/verify` do tych samych danych albo jawny błąd | I |
+| K6 | umowa SVG | test: bez `id`, `<defs>`, `url(#)`, `<script>`, `<text>`; jedna ścieżka; wymiary w mm; strefa ciszy (QR 4 moduły, Data Matrix 1, Code 128, GS1-128 i ITF-14 10, EAN i UPC-A według symboliki); powtarzalność co do bajta | D |
+| K7 | wydajność | QR z ok. 60 znakami i Data Matrix GS1 typowej etykiety: kodowanie + SVG < 1 ms | E |
+| K8 | odbiorca | SVG w PDF przez `gopdfgo`, raster 300 dpi, odczyt dekoderami; arkusz próbny wydrukowany i zeskanowany telefonem (zapis z datą) | R |
+| K9 | dowód | pakiet dowodów: wymagania → testy → wynik ostatniego przebiegu | R |
 
 ## Konsekwencje
 

@@ -25,17 +25,20 @@ i `docs/adr/open-questions.md`.
 
 ## Kryteria gotowości (skrót ADR 0001)
 
-| # | Kryterium | Gdzie mierzone |
-|---|---|---|
-| K1 | odczyt: ≥ 100 000 losowych danych na symbolikę (wszystkie wersje i rozmiary, tryby, poziomy korekcji, GS1), 100% odczytanych identycznie przez co najmniej 2 niezależne dekodery z PNG | `tools/compare` (osobny moduł; zxing-cpp, zbar, libdmtx) |
-| K2 | sprawność: wersja QR i rozmiar Data Matrix nie większe niż najlepszy z koderów odniesienia (libqrencode, zxing-cpp, libdmtx) dla ≥ 99% danych, liczone wobec symboli odniesienia niosących te same bajty; każdy większy opisany w `docs/differences.md` | `tools/compare` |
-| K3 | wektory publiczne: przykłady z GS1 General Specifications i publicznie opisane przykłady QR odtworzone (macierz co do modułu, gdy wersja, poziom, maska i podział na segmenty są ustalone) | `TestVectors` |
-| K4 | każde wymaganie z `requirements/` ma test; testy przechodzą | `TestRequirementsCovered` |
-| K5 | fuzzing ≥ 24 h łącznie bez paniki; każdy symbol z fuzzingu odczytany przez własny dekoder macierzy do tych samych danych albo jawny błąd „za dużo danych” | `FuzzEncode`, `internal/verify` |
-| K6 | SVG: bez `id`, `<defs>`, `url(#)`, `<script>`, `<text>`; jedna ścieżka na symbol; wymiary w mm; strefa ciszy wymagana przez symbolikę; ten sam wynik co do bajta | `TestSVGContract`, `TestDeterministic` |
-| K7 | QR z adresem (ok. 60 znaków) zakodowany i zapisany jako SVG w < 1 ms; Data Matrix GS1 typowej etykiety w < 1 ms | `BenchmarkEncode` |
-| K8 | odbiorca: SVG osadzone w PDF przez `gopdfgo`, zrastrowane w 300 dpi (czarna skrzynka), odczytane przez dekodery; arkusz próbny wydrukowany i zeskanowany telefonem (raz, z datą i zdjęciem w `docs/`) | `tools/compare`, ręcznie |
-| K9 | pakiet dowodów: wymagania → testy → wynik ostatniego przebiegu | etap 8 |
+| # | Kryterium | Gdzie mierzone | ROADIE |
+|---|---|---|---|
+| K1 | odczyt: ≥ 100 000 losowych danych na symbolikę (wszystkie wersje i rozmiary, tryby, poziomy korekcji, GS1), 100% odczytanych identycznie przez co najmniej 2 niezależne dekodery z PNG | `tools/compare` (osobny moduł; zxing-cpp, zbar, libdmtx) | R |
+| K2 | sprawność: wersja QR i rozmiar Data Matrix nie większe niż najlepszy z koderów odniesienia (libqrencode, zxing-cpp, libdmtx) dla ≥ 99% danych, liczone wobec symboli odniesienia niosących te same bajty; każdy większy opisany w `docs/differences.md` | `tools/compare` | E |
+| K3 | wektory publiczne: przykłady z GS1 General Specifications i publicznie opisane przykłady QR odtworzone (macierz co do modułu, gdy wersja, poziom, maska i podział na segmenty są ustalone) | `TestVectors` | I |
+| K4 | każde wymaganie z `requirements/` ma test; testy przechodzą | `TestRequirementsCovered` | R |
+| K5 | fuzzing ≥ 24 h łącznie bez paniki; każdy symbol z fuzzingu odczytany przez własny dekoder macierzy do tych samych danych albo jawny błąd „za dużo danych” | `FuzzEncode`, `internal/verify` | I |
+| K6 | SVG: bez `id`, `<defs>`, `url(#)`, `<script>`, `<text>`; jedna ścieżka na symbol; wymiary w mm; strefa ciszy wymagana przez symbolikę; ten sam wynik co do bajta | `TestSVGContract`, `TestDeterministic` | D |
+| K7 | QR z adresem (ok. 60 znaków) zakodowany i zapisany jako SVG w < 1 ms; Data Matrix GS1 typowej etykiety w < 1 ms | `BenchmarkEncode` | E |
+| K8 | odbiorca: SVG osadzone w PDF przez `gopdfgo`, zrastrowane w 300 dpi (czarna skrzynka), odczytane przez dekodery; arkusz próbny wydrukowany i zeskanowany telefonem (raz, z datą i zdjęciem w `docs/`) | `tools/compare`, ręcznie | R |
+| K9 | pakiet dowodów: wymagania → testy → wynik ostatniego przebiegu | etap 8 | R |
+
+Kolumna „ROADIE” podaje literę zasad rodziny (`../polestorm/README.md`), której kryterium służy; układ
+repozytorium opisuje sekcja „Układ repozytoriów go*go” w globalnym `CLAUDE.md`.
 
 Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktualizuj kolumnę „Stan” w `docs/roadmap.md`.
 
