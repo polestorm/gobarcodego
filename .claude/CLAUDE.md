@@ -86,7 +86,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   (`docs/adr/open-questions.md`);
 - wymagania piszemy razem z etapem, w plikach według prefiksów z `requirements/README.md`;
 - najpierw test, potem kod;
-- repozytorium `github.com/polestorm/gobarcodego` (prywatne, założone 2026-11-28); commit i push tylko na prośbę właściciela.
+- repozytorium `github.com/polestorm/gobarcodego` (założone 2026-11-28, publiczne od 2026-11-30; tag `v0.1.0` jeszcze nie utworzony); commit i push tylko na prośbę właściciela.
 
 Zasady:
 - **reguły wspólne rodziny go*go** są w globalnym `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go”
