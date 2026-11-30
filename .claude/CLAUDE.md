@@ -37,8 +37,7 @@ i `docs/adr/open-questions.md`.
 | K8 | odbiorca: SVG osadzone w PDF przez `gopdfgo`, zrastrowane w 300 dpi (czarna skrzynka), odczytane przez dekodery; arkusz próbny wydrukowany i zeskanowany telefonem (raz, z datą i zdjęciem w `docs/`) | `tools/compare`, ręcznie | R |
 | K9 | pakiet dowodów: wymagania → testy → wynik ostatniego przebiegu | etap 8 | R |
 
-Kolumna „ROADIE” podaje literę zasad rodziny (`../polestorm/README.md`), której kryterium służy; układ
-repozytorium opisuje sekcja „Układ repozytoriów go*go” w globalnym `CLAUDE.md`.
+Kolumna „ROADIE” podaje literę zasad rodziny (`../polestorm/README.md`), której kryterium służy.
 
 Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktualizuj kolumnę „Stan” w `docs/roadmap.md`.
 
@@ -90,6 +89,9 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
 - repozytorium `github.com/polestorm/gobarcodego` (prywatne, założone 2026-11-28); commit i push tylko na prośbę właściciela.
 
 Zasady:
+- **reguły wspólne rodziny go*go** są w globalnym `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go”
+  oraz sekcje o atrybucji commitów, tagach, języku kodu, porównaniach i fuzzingu) i nie są tu powtarzane; ten
+  plik podaje tylko to, co własne dla projektu, oraz odstępstwa, które mają pierwszeństwo;
 - **czysty rodowód** (`docs/provenance.md`): nie czytaj, nie kopiuj i nie przenoś kodu koderów i dekoderów (zxing,
   zxing-cpp, libqrencode, libdmtx, zint, zbar, boombuler/barcode, skip2/go-qrcode, yeqown/go-qrcode,
   makiuchi-d/gozxing, rsc.io/qr i podobnych). Wolno uruchamiać je jako czarną skrzynkę;
@@ -98,16 +100,5 @@ Zasady:
   wątpliwość, której nie rozstrzyga źródło publiczne ani dekodery, zapisujemy jako pytanie do właściciela;
 - **zero zależności i zero cgo**: `go.mod` w katalogu głównym nie ma sekcji `require`; narzędzia porównawcze w osobnych
   modułach;
-- nazwy plików, pakietów i identyfikatorów po angielsku; repozytorium jest przeznaczone do publikacji, więc komentarze
-  dokumentacyjne publicznego API (`doc.go`, eksportowane deklaracje, `Example*`) i `README.md` po angielsku; komentarze
-  wewnętrzne, dokumenty projektowe (`docs/`, `requirements/`) i ten plik po polsku (reguła globalna o publikowanych
-  projektach Go); błędy biblioteki po angielsku, ze stałym kodem;
-- **przed publikacją** (nie wcześniej wymagane): osobny dokument metodologii porównań z koderami odniesienia (po
-  angielsku), narzędzie pomiaru i surowy wynik przebiegu w repozytorium, odsyłacze z README (reguła globalna
-  o porównaniach z konkurencją);
-- fuzzing K5 (≥ 24 h) biegnie na Synology przez wspólną kolejkę, nie na Macu (reguła globalna o fuzzingu); wynik
-  z hostem i sprzętem trafia do `docs/testing.md`;
-- każdy obsługiwany element ma wymaganie w `requirements/` i test, który je wskazuje;
-- każda decyzja = plik w `docs/adr/`; pytania bez decyzji w `docs/adr/open-questions.md`;
-- liczby są datowane i podpisane sposobem pomiaru;
-- opisy commitów po angielsku; przed commitem muszą przechodzić `gofmt`, `go vet ./...` i `go test ./...`.
+- fuzzing K5 (≥ 24 h): wynik z hostem i sprzętem trafia do `docs/testing.md`;
+- każdy obsługiwany element ma wymaganie w `requirements/` i test, który je wskazuje.
