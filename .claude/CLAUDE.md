@@ -67,8 +67,9 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   `pdf417decoder` w `tools/compare/.venv`, wołany przez `tools/compare/pdf417decode.py`; koder omija
   konstrukcję, którą ten dekoder czyta inaczej niż zxing-cpp: PDF-014, ADR 0006); czekają:
   kampania fuzzingu 24 h w kolejce Synology (`~/fuzz/gobarcodego/42c5a9e`, zlecona 2026-11-29 po zmianie zapisu symbolu z ADR 0008, obejmuje
-  cel `pdf417`; kampania `154a1f0` przepadła przy restarcie NAS-u 2026-11-28 i nie ruszyła), pełny pomiar
-  PDF417 na 100 000 próbek; etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
+  cel `pdf417`; kampania `154a1f0` przepadła przy restarcie NAS-u 2026-11-28 i nie ruszyła; ten sam commit czeka też
+  od 2026-11-30 w kolejce stacji M5 Pro, z instrumentacją pokrycia); pełny pomiar PDF417 na 100 000 próbek zrobiony
+  2026-12-01 (K1 i K2 spełnione, `docs/measurements/pdf417-218fb1e`); etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
   przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
 - przygotowanie do publikacji (etap 11, 2026-11-29): w katalogu głównym tylko `LICENSE`, `NOTICE`, `README.md`,
   `go.mod`; testy całego modułu (`TestRequirementsCovered`, `TestVectors`, `TestCorpusFiles`, `FuzzEncode`) są

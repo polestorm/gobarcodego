@@ -142,15 +142,16 @@ PDF417; bar height and bearer bars for the linear symbologies; module size and c
 Version 0.1.0. The API may still change before 1.0. Requires Go 1.22 or newer.
 
 - Read rate: 100,000 of 100,000 random inputs per symbology read back by two independent decoders for QR Code,
-  Data Matrix, Code 128, GS1-128, EAN-13, EAN-8, UPC-A and ITF-14 (inputs too long for the symbology are
-  refused with `too-large` and not counted); PDF417: 16,768 of 16,768.
+  Data Matrix, PDF417, Code 128, GS1-128, EAN-13, EAN-8, UPC-A and ITF-14 (inputs too long for the symbology are
+  refused with `too-large` and not counted).
 - Size: QR versions not larger than the best of libqrencode and zxing-cpp for 99.33% of inputs with the same
-  bytes; Data Matrix sizes not larger than the best of libdmtx and zxing-cpp for 100%.
+  bytes; Data Matrix sizes not larger than the best of libdmtx and zxing-cpp for 100%; PDF417 data codewords
+  not more than those of zxing-cpp for 100%.
 - Through PDF: symbols written as SVG, placed in a page, converted to PDF and rasterised at 300 dpi are read
   back in every case measured (1,000 inputs per symbology).
 - Requirements: 86 of 86 have a test.
-- Not yet done: the 24-hour fuzzing campaign on the release (queued), the 100,000-input run for PDF417, and
-  the print-and-scan test of the sample sheet ([docs/print-test](docs/print-test/)).
+- Not yet done: the 24-hour fuzzing campaign on the release (queued) and the print-and-scan test of the
+  sample sheet ([docs/print-test](docs/print-test/)).
 
 ## Structure
 

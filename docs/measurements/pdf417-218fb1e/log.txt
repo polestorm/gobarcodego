@@ -1,0 +1,8 @@
+2026-12-01 00:00:35 start read
+pdf417     encoded 93138 of 100000 (unsupported 0, too large 6862, errors 0); read identically: zxing 93138, pdf417decoder 93138, both 93138; 0 size(s); 2h44m31s
+2026-12-01 02:45:06 read done rc=0
+2026-12-01 02:45:06 start size
+pdf417     vs [zxing]: compared 99194 of 100000 (unsupported 0); smaller 25757, equal 72687, larger 750; not larger 99.24%; no reference 806, unreadable 0; 49m1s
+    vs references carrying the same bytes: compared 98444; smaller 25757, equal 72687, larger 0; not larger 100.00%
+    larger by class: binary 5 mixed 3 utf8 742
+2026-12-01 03:34:08 size done rc=0

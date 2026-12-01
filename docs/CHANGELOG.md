@@ -28,9 +28,9 @@ First release. Stages 0 to 10 of the plan (`docs/roadmap.md`).
 - No cgo and no dependencies outside the Go standard library. Requires Go 1.22 or newer.
 
 Measured (`docs/testing.md`, `docs/measurements`): every symbol of 100,000 random inputs per symbology read
-back by two independent decoders for QR Code, Data Matrix, Code 128, GS1-128, EAN-13, EAN-8, UPC-A and ITF-14;
+back by two independent decoders for QR Code, Data Matrix, PDF417, Code 128, GS1-128, EAN-13, EAN-8, UPC-A and ITF-14;
 QR versions and Data Matrix sizes not larger than those of libqrencode, zxing-cpp and libdmtx for the same
-bytes in at least 99% of cases. PDF417 has been measured on 18,000 inputs.
+bytes in at least 99% of cases; PDF417 data codewords not more than those of zxing-cpp for the same bytes.
 
-Not yet done at the time of writing: the 24-hour fuzzing campaign, the 100,000-input run for PDF417, and the
-print-and-scan test of the sample sheet (`docs/print-test`).
+Not yet done at the time of writing: the 24-hour fuzzing campaign and the print-and-scan test of the sample
+sheet (`docs/print-test`).
