@@ -47,6 +47,12 @@ mierzonym, nie domniemanym.
 | K8 | odbiorca | SVG w PDF przez `gopdfgo`, raster 300 dpi, odczyt dekoderami; arkusz próbny wydrukowany i zeskanowany telefonem (zapis z datą) | R |
 | K9 | dowód | pakiet dowodów: wymagania → testy → wynik ostatniego przebiegu | R |
 
+K5 liczymy w godzinach pracy rdzeni (decyzja właściciela z 2026-12-01): próg to praca równa 24 godzinom na
+jednym rdzeniu. Wolno ją podzielić na osobne rdzenie, o ile podział niczego nie spowalnia: procesów roboczych
+jest najwyżej tyle, ile rdzeni maszyny, i każdy ma rdzeń dla siebie. Przebieg na N rdzeniach przez T godzin liczy
+się wtedy jako N × T godzin. Celem nie jest wykonać mniej prób, tylko tę samą pracę rozłożyć. Wynik podaje host,
+sprzęt, liczbę rdzeni i procesów, czas zegarowy i liczbę wykonań.
+
 ## Konsekwencje
 
 + odczytywalność i sprawność są zmierzone, co jest dowodem przy etykietowaniu;
