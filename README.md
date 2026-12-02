@@ -152,8 +152,8 @@ Version 0.1.0. The API may still change before 1.0. Requires Go 1.22 or newer.
 - Requirements: 86 of 86 have a test.
 - Fuzzing: `FuzzEncode` ran for 72.6 core-hours (12 workers, each on its own core, for 6 h 3 min on an Apple
   M5 Pro; 1.75 billion executions) without a failure; every symbol it produced was read back by the module's
-  own decoder. A 24-hour wall-clock run on linux/amd64 is under way; every run is listed in
-  [docs/test-log.md](docs/test-log.md).
+  own decoder. A 24-hour wall-clock run on linux/amd64 (Synology NAS, 3 workers, 344 million executions) also
+  ended without a failure; every run is listed in [docs/test-log.md](docs/test-log.md).
 - Not yet done: the print-and-scan test of the sample sheet ([docs/print-test](docs/print-test/)).
 
 ## Structure

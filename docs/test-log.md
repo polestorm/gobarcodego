@@ -29,6 +29,7 @@ Nothing has been tagged yet. v0.1.0 is described in [`CHANGELOG.md`](CHANGELOG.m
 | `FuzzEncode` | M5 Pro (Apple M5 Pro, 15 cores, 24 GB, darwin/arm64), `42c5a9e` | 2026-12-01 04:47 – 10:50 | 6 h 3 min | 12 | **72.6** | 1 753 570 589 | 1 222 | none |
 | `FuzzParse` | Synology DS224+ (Celeron J4125, 4 cores, linux/amd64), `dec85f5` (encoders as in `42c5a9e`) | 2026-12-01 10:24 – 10:54 | 30 min | 3 | wall-clock | 66 847 521 | 248 | none |
 | `FuzzEncode` | Synology DS224+ (Celeron J4125, 4 cores, linux/amd64), `dec85f5` (encoders as in `42c5a9e`) | started 2026-12-01 10:54 | 24 h 10 min planned, **wall-clock** | 3 | wall-clock | | | |
+| `FuzzEncode` | Synology DS224+ (Celeron J4125, 4 cores, linux/amd64), `dec85f5` (encoders as in `42c5a9e`) | 2026-12-01 10:54 – 2026-12-02 11:04 | **24 h 10 min, wall-clock** | 3 | wall-clock | 344 090 336 | 1 269 | none |
 
 A job for `42c5a9e` queued on the Synology NAS on 2026-11-29 did not fuzz: its `FuzzEncode` stopped in the
 first second because the job script called the test binary by a relative path while the test changes its

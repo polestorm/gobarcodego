@@ -66,12 +66,10 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   `docs/adr/0006-pdf417.md`); pytanie 9 rozstrzygnięte 2026-11-29 (tablica z pomiaru przyjęta; drugi dekoder PDF417 to pakiet
   `pdf417decoder` w `tools/compare/.venv`, wołany przez `tools/compare/pdf417decode.py`; koder omija
   konstrukcję, którą ten dekoder czyta inaczej niż zxing-cpp: PDF-014, ADR 0006); czekają:
-  kampania fuzzingu K5: na Synology biegnie od 2026-12-01 10:24 zadanie `~/fuzz/gobarcodego/dec85f5` (kodery jak w
-  `42c5a9e`; FuzzParse 30 min, FuzzEncode 1450 min, 3 workery, binarki z instrumentacją pokrycia, wołane ścieżką
-  bezwzględną, bo test w `internal/project` zmienia katalog bieżący: zadanie `42c5a9e` z 2026-11-29 padło przez to
-  zaraz po starcie FuzzEncode); na stacji M5 Pro ten sam zakres biegnie z commita `42c5a9e` (FuzzEncode 363 min,
-  12 workerów) i skończył się 2026-12-01 bez błędu: **K5 spełnione**, bo próg to praca równa 24 h na jednym rdzeniu,
-  podzielona na osobne rdzenie bez spowalniania (decyzja właściciela z 2026-12-01, ADR 0001; wyszło 72,6 godziny); wynik z Synology dopisać nowym wierszem do `docs/test-log.md` (wpisów nie poprawiamy) i do `docs/testing.md`;
+  kampania fuzzingu K5 zrobiona: M5 Pro, `42c5a9e`, `FuzzEncode` 72,6 godziny rdzenia (próg to praca równa 24 h
+  na jednym rdzeniu, podzielona na osobne rdzenie bez spowalniania; decyzja właściciela z 2026-12-01, ADR 0001),
+  oraz Synology, `dec85f5`, 24 h 10 min zegarowo, oba bez błędu (`docs/test-log.md`; binarkę w `run.sh` wołamy
+  ścieżką bezwzględną, bo test w `internal/project` zmienia katalog bieżący);
   pełny pomiar PDF417 na 100 000 próbek zrobiony
   2026-12-01 (K1 i K2 spełnione, `docs/measurements/pdf417-218fb1e`); etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
   przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;

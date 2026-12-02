@@ -33,6 +33,7 @@ QR versions and Data Matrix sizes not larger than those of libqrencode, zxing-cp
 bytes in at least 99% of cases; PDF417 data codewords not more than those of zxing-cpp for the same bytes.
 
 Fuzzing: `FuzzEncode` ran for 72.6 core-hours (12 workers, each on its own core, for 6 h 3 min; 1.75 billion
-executions) without a failure.
+executions) and for 24 h 10 min of wall-clock time on linux/amd64 (3 workers, 344 million executions),
+both without a failure.
 
 Not yet done at the time of writing: the print-and-scan test of the sample sheet (`docs/print-test`).
