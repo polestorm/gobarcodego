@@ -3,7 +3,7 @@
 Versions follow semantic versioning. In 0.x the API may grow; an incompatible change needs a decision record in
 `docs/adr/`. Release tags are signed from v0.1.0 on.
 
-## v0.1.0 (not yet tagged)
+## v0.1.0 (2026-12-05)
 
 First release. Stages 0 to 10 of the plan (`docs/roadmap.md`).
 

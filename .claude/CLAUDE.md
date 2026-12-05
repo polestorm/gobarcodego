@@ -72,7 +72,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   ścieżką bezwzględną, bo test w `internal/project` zmienia katalog bieżący);
   pełny pomiar PDF417 na 100 000 próbek zrobiony
   2026-12-01 (K1 i K2 spełnione, `docs/measurements/pdf417-218fb1e`); etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
-  przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza zrobione przez właściciela 2026-12-05 (20 / 20, `docs/print-test`); czeka tylko polecenie tagu `v0.1.0`;
+  przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza zrobione przez właściciela 2026-12-05 (20 / 20, `docs/print-test`); wersja 0.1.0 wydana 2026-12-05;
 - przygotowanie do publikacji (etap 11, 2026-11-29): w katalogu głównym tylko `LICENSE`, `NOTICE`, `README.md`,
   `go.mod`; testy całego modułu (`TestRequirementsCovered`, `TestVectors`, `TestCorpusFiles`, `FuzzEncode`) są
   w `internal/project` i biegną z katalogiem głównym jako bieżącym (binarkę fuzzingu dla Synology buduje się
@@ -89,7 +89,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   (`docs/adr/open-questions.md`);
 - wymagania piszemy razem z etapem, w plikach według prefiksów z `requirements/README.md`;
 - najpierw test, potem kod;
-- repozytorium `github.com/polestorm/gobarcodego` (założone 2026-11-28, publiczne od 2026-11-30; tag `v0.1.0` jeszcze nie utworzony); commit i push tylko na prośbę właściciela.
+- repozytorium `github.com/polestorm/gobarcodego` (założone 2026-11-28, publiczne od 2026-11-30; tag podpisany `v0.1.0` z 2026-12-05); commit i push tylko na prośbę właściciela.
 
 Zasady:
 - **reguły wspólne rodziny go*go** są w globalnym `~/.claude/CLAUDE.md` (sekcja „Układ repozytoriów go*go”

@@ -14,9 +14,11 @@ random data and options and reads every symbol back with the module's own decode
 failure is a panic, a symbol read back to other data, or an error other than an explicit `too-large`.
 `FuzzParse` (`gs1`) runs the parser of GS1 element strings.
 
-## Unreleased (`main`)
+## v0.1.0 (2026-12-05)
 
-Nothing has been tagged yet. v0.1.0 is described in [`CHANGELOG.md`](CHANGELOG.md).
+The runs below were made before the tag `v0.1.0`. The encoders of the tag are those of `42c5a9e`, so the
+runs on `42c5a9e` and later commits (the fuzzing campaigns, the full PDF417 run) tested the released code;
+the earlier rows come from development. The release is described in [`CHANGELOG.md`](CHANGELOG.md).
 
 ### Fuzzing
 
