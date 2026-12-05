@@ -154,7 +154,8 @@ Version 0.1.0. The API may still change before 1.0. Requires Go 1.22 or newer.
   M5 Pro; 1.75 billion executions) without a failure; every symbol it produced was read back by the module's
   own decoder. A 24-hour wall-clock run on linux/amd64 (Synology NAS, 3 workers, 344 million executions) also
   ended without a failure; every run is listed in [docs/test-log.md](docs/test-log.md).
-- Not yet done: the print-and-scan test of the sample sheet ([docs/print-test](docs/print-test/)).
+- Print and scan: all 20 symbols of the sample sheet ([docs/print-test](docs/print-test/)), every symbology at
+  its nominal and at its smallest intended size, printed at 100% and read by a phone (2026-12-05).
 
 ## Structure
 
@@ -219,7 +220,7 @@ Versions, installation, settings, commands and known sources of noise are in
   input or a library version changes, never edited by hand.
 
 What the numbers do not show: decoders reading a clean image are more forgiving than a phone reading a print,
-and the print-and-scan test has not been done yet. The comparison covers the inputs all libraries accept; GS1
+and the print-and-scan test is a single sheet on one printer and one phone. The comparison covers the inputs all libraries accept; GS1
 data, rectangular Data Matrix and binary data are measured for gobarcodego only.
 
 ## Documentation

@@ -72,7 +72,7 @@ Po każdym etapie dopisz wiersz do tabeli pomiarów w `docs/testing.md` i zaktua
   ścieżką bezwzględną, bo test w `internal/project` zmienia katalog bieżący);
   pełny pomiar PDF417 na 100 000 próbek zrobiony
   2026-12-01 (K1 i K2 spełnione, `docs/measurements/pdf417-218fb1e`); etap 10 zrobiony 2026-11-29 (`gs1/symbolspec.go`: tabela wymiarów symboli
-  przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza przez właściciela, odsyłacze z README do liczb;
+  przepisana z GS1 General Specifications 26.0, `docs/adr/0007-gs1-symbol-specifications.md`); wydruk i skan arkusza zrobione przez właściciela 2026-12-05 (20 / 20, `docs/print-test`); czeka tylko polecenie tagu `v0.1.0`;
 - przygotowanie do publikacji (etap 11, 2026-11-29): w katalogu głównym tylko `LICENSE`, `NOTICE`, `README.md`,
   `go.mod`; testy całego modułu (`TestRequirementsCovered`, `TestVectors`, `TestCorpusFiles`, `FuzzEncode`) są
   w `internal/project` i biegną z katalogiem głównym jako bieżącym (binarkę fuzzingu dla Synology buduje się

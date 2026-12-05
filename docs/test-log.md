@@ -54,3 +54,4 @@ too long for the symbology are refused with `too-large` and not counted.
 | 2026-11-29 | `42c5a9e` | comparison with five other Go libraries, 2 000 inputs per symbology | tables in [`comparison.md`](comparison.md) | [`rivals.json`](measurements/rivals.json) |
 | 2026-12-01 | `218fb1e` (encoders as in `42c5a9e`) | PDF417 read rate, 100 000 inputs, zxing-cpp and pdf417decoder | 93 138 / 93 138 | [`pdf417-218fb1e/`](measurements/pdf417-218fb1e/) |
 | 2026-12-01 | `218fb1e` (encoders as in `42c5a9e`) | PDF417 data codewords against ZXingWriter, 100 000 inputs | not more for 100% of the 98 444 reference symbols carrying the same bytes | [`pdf417-218fb1e/`](measurements/pdf417-218fb1e/) |
+| 2026-12-05 | sheet from `213479c` | print and scan: the 20 symbols of the sample sheet printed at 100% and read by a phone | 20 / 20 | [`print-test/README.md`](print-test/README.md) |

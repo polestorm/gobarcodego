@@ -12,8 +12,8 @@ Jak wykonać próbę:
 
 ## Wynik
 
-Próba jeszcze niewykonana (stan 2026-11-27).
+Próbę wykonał właściciel; drukarki, telefonu i aplikacji nie podał, zdjęcia wydruku nie ma.
 
 | Data | Commit arkusza | Drukarka i rozdzielczość | Telefon i aplikacja | Odczytane / wszystkie | Nieodczytane (numery) |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-05 | `3518364` (arkusz z `213479c`) | nie podano | nie podano | 20 / 20 | – |

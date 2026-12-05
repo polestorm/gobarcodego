@@ -36,4 +36,4 @@ Fuzzing: `FuzzEncode` ran for 72.6 core-hours (12 workers, each on its own core,
 executions) and for 24 h 10 min of wall-clock time on linux/amd64 (3 workers, 344 million executions),
 both without a failure.
 
-Not yet done at the time of writing: the print-and-scan test of the sample sheet (`docs/print-test`).
+Print and scan: all 20 symbols of the sample sheet (`docs/print-test`) printed at 100% and read by a phone.
